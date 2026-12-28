@@ -216,6 +216,18 @@ fn ec_province_ok(d: &[u32]) -> bool {
     (1..=24).contains(&p) || p == 30 || p == 50
 }
 
+/// Cédula de Ecuador con provincia y tercer dígito posibles, sin mirar el
+/// verificador. Sirve para aceptar un verificador mal escrito sin aceptar un
+/// celular (09 seguido de 7, 8 o 9).
+pub fn ec_ci_shape(n: &str) -> bool {
+    n.len() == 10 && digits(n).is_some_and(|d| ec_province_ok(&d) && d[2] <= 6)
+}
+
+/// RUC de Ecuador con provincia y tipo posibles, sin mirar el verificador.
+pub fn ec_ruc_shape(n: &str) -> bool {
+    n.len() == 13 && digits(n).is_some_and(|d| ec_province_ok(&d) && (d[2] <= 6 || d[2] == 9))
+}
+
 /// Cédula de identidad de Ecuador (10 dígitos): provincia, tercer dígito y
 /// verificador módulo 10.
 pub fn ec_ci(n: &str) -> bool {

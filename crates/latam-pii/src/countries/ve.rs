@@ -14,11 +14,15 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
             r"(?i)[VEJPG]-?[0-9]{8}-?[0-9]",
             RIF_CONTEXT,
             |raw, c| {
-                checksum::ve_rif(c).then_some(Check {
-                    checksum: true,
-                    formatted: raw.matches('-').count() == 2,
-                    needs_context: false,
-                })
+                Some(
+                    Check {
+                        checksum: true,
+                        formatted: raw.matches('-').count() == 2,
+                        needs_context: false,
+                        own_context: false,
+                    }
+                    .or_typo(checksum::ve_rif(c)),
+                )
             },
         ),
         // La cédula no tiene dígito verificador. Escrita como V-12.345.678
@@ -33,6 +37,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                     checksum: false,
                     formatted,
                     needs_context: !formatted,
+                    own_context: false,
                 })
             },
         ),

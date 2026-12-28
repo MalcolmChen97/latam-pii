@@ -30,15 +30,21 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                 } else {
                     2000
                 };
-                let ok = checksum::valid_yymmdd(&c[4..10], century)
+                let shape = checksum::valid_yymmdd(&c[4..10], century)
                     && matches!(&c[10..11], "H" | "M")
-                    && STATES.contains(&&c[11..13])
-                    && checksum::mx_curp_check(c);
-                ok.then_some(Check {
-                    checksum: true,
-                    formatted: true,
-                    needs_context: false,
-                })
+                    && STATES.contains(&&c[11..13]);
+                if !shape {
+                    return None;
+                }
+                Some(
+                    Check {
+                        checksum: true,
+                        formatted: true,
+                        needs_context: false,
+                        own_context: false,
+                    }
+                    .or_typo(checksum::mx_curp_check(c)),
+                )
             },
         ),
         Recognizer::new(
@@ -53,15 +59,19 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                 }
                 // El SAT no siempre emitió homoclaves con dígito verificador
                 // correcto, así que un dígito incorrecto no descarta el RFC:
-                // baja la confianza y pide una palabra clave cerca, para no
+                // baja la confianza y pide su propia palabra clave cerca, para no
                 // tomar por RFC cualquier código de producto o de lote con
                 // letras y una fecha. Ver python-stdnum (mx.rfc).
                 let ok = checksum::mx_rfc_check(c);
-                Some(Check {
-                    checksum: ok,
-                    formatted: true,
-                    needs_context: !ok,
-                })
+                Some(
+                    Check {
+                        checksum: true,
+                        formatted: true,
+                        needs_context: false,
+                        own_context: false,
+                    }
+                    .or_typo(ok),
+                )
             },
         ),
     ]

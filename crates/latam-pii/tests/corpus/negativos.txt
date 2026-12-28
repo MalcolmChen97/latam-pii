@@ -35,3 +35,7 @@ Pago con tarjeta 4111 1111 1111 1111 segun documento adjunto.
 Llámame al 987 654 321 o al 976 543 210, DNI pendiente.
 ---
 Cc: juan, total 80123456 por el pedido de diciembre.
+---
+Pedido 20123456785 despachado, guía 23-84012854-8.
+---
+Código de lote 895.733.797-09 y el documento 66.265.371/4532-49 del proveedor.

@@ -150,10 +150,14 @@ impl Detector {
         }
         let normalized = text::compact(raw);
         let check = (rec.check)(raw, &normalized)?;
-        let has_context = glued
-            || text::has_context(input, start, end, rec.context)
-            || (rec.generic && text::generic_right_before(input, start));
+        let own_context = glued || text::has_context(input, start, end, rec.context);
+        let has_context = own_context || (rec.generic && text::generic_right_before(input, start));
         if check.needs_context && !has_context {
+            return None;
+        }
+        // Con el verificador mal escrito solo vale su propia palabra clave, y antes
+        // del número: «RUC 20123456785», no «… 1023456789 y el NIT de …».
+        if check.own_context && !(glued || text::has_context_before(input, start, rec.context)) {
             return None;
         }
         let mut confidence: f32 = 0.5;

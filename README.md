@@ -25,7 +25,7 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `BR_CPF` | CPF de Brasil | Dos dígitos verificadores. Se detecta sin contexto. |
 | `BR_CNPJ` | CNPJ de Brasil, también el alfanumérico que se emite desde julio de 2026 | Dos dígitos verificadores. El alfanumérico sin puntos ni barra necesita contexto («CNPJ»). |
 | `MX_CURP` | CURP de México | Fecha, sexo, entidad y dígito verificador. Se detecta sin contexto. |
-| `MX_RFC` | RFC de México con homoclave (personas y empresas) | Fecha y dígito verificador. Si el verificador no cuadra (pasa con RFC antiguos), igual se oculta si hay «RFC» cerca, con menos confianza. |
+| `MX_RFC` | RFC de México con homoclave (personas y empresas) | Fecha y dígito verificador. Si el verificador no cuadra (pasa con RFC antiguos), igual se oculta si hay «RFC» antes, con menos confianza. |
 | `CO_NIT` | NIT de Colombia | Dígito de verificación de la DIAN. Con guion se detecta sin contexto; sin guion necesita «NIT» cerca. |
 | `CO_CC` | Cédula de ciudadanía de Colombia | Necesita una palabra clave cerca («cédula», «C.C.»). |
 | `AR_CUIT` | CUIT / CUIL de Argentina | Dígito verificador. Se detecta sin contexto. |
@@ -154,6 +154,8 @@ cargo run -p latam-pii-cli -- redact <<< "Mi DNI es 12345678"
 3. Si no lo tiene (como el DNI de 8 dígitos), solo se acepta con una palabra clave cerca, para no confundirlo con un pedido, un monto o un teléfono.
 4. La confianza parte en 0,5 y sube con el dígito verificador (+0,3), el contexto (+0,15) y el formato oficial (+0,05). Si dos hallazgos se cruzan, gana el de mayor confianza.
 
+Un dígito verificador mal escrito no deja pasar el documento: si su propia palabra clave va antes del número («RUC 20123456785», «CPF 123.456.789-00»), se oculta igual, con menos confianza y `checksum_valid` en falso. Las palabras genéricas como «documento» no alcanzan para esto. `is_valid` sigue diciendo que el número no es válido.
+
 Sobre las palabras clave:
 
 - Se buscan hasta 48 caracteres antes del número y 24 después. No cuentan si en medio hay otro número largo: en «DNI 12345678 y pedido 87654321» solo se oculta el primero. Una hora o una fecha en medio (como en un chat) no las corta.
@@ -247,7 +249,7 @@ The `vault` holds the original values, so it contains personal data: keep it whe
 
 ### How it decides
 
-Each document has a pattern; check digits are verified when the document has one (cross-checked against python-stdnum); documents without a check digit are only accepted next to a keyword. Confidence starts at 0.5 and rises with a valid check digit (+0.3), context (+0.15) and official formatting (+0.05). Overlapping matches keep the most confident one. Keywords count up to 48 characters before and 24 after the number, unless another long number sits in between; short ambiguous acronyms (CC, CI, CE, RUN, CDI) only count in uppercase; numbers written with spaces need a keyword. A realistic fictional corpus in `crates/latam-pii/tests/corpus/` measures leaks and false positives per text type (`cargo run -p latam-pii --example corpus`).
+Each document has a pattern; check digits are verified when the document has one (cross-checked against python-stdnum); documents without a check digit are only accepted next to a keyword. Confidence starts at 0.5 and rises with a valid check digit (+0.3), context (+0.15) and official formatting (+0.05). Overlapping matches keep the most confident one. A number with a wrong check digit is still hidden when its own keyword comes right before it ("RUC 20123456785"), with lower confidence. Keywords count up to 48 characters before and 24 after the number, unless another long number sits in between; short ambiguous acronyms (CC, CI, CE, RUN, CDI) only count in uppercase; numbers written with spaces need a keyword. A realistic fictional corpus in `crates/latam-pii/tests/corpus/` measures leaks and false positives per text type (`cargo run -p latam-pii --example corpus`).
 
 ### Contributing
 

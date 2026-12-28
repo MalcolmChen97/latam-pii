@@ -14,11 +14,15 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
             r"(?:20|23|24|27|30|33|34|50|51|55)[-\s]?[0-9]{8}[-\s]?[0-9]",
             CUIT_CONTEXT,
             |raw, c| {
-                checksum::ar_cuit(c).then_some(Check {
-                    checksum: true,
-                    formatted: raw.matches('-').count() == 2,
-                    needs_context: false,
-                })
+                Some(
+                    Check {
+                        checksum: true,
+                        formatted: raw.matches('-').count() == 2,
+                        needs_context: false,
+                        own_context: false,
+                    }
+                    .or_typo(checksum::ar_cuit(c)),
+                )
             },
         ),
         // El DNI argentino no tiene dígito verificador: exige contexto.
@@ -31,6 +35,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                     checksum: false,
                     formatted: raw.contains('.'),
                     needs_context: true,
+                    own_context: false,
                 })
             },
         ),

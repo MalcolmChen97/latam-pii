@@ -143,6 +143,13 @@ pub(crate) fn has_context(text: &str, start: usize, end: usize, keywords: &[&str
     })
 }
 
+/// Como [`has_context`], pero la palabra clave tiene que estar antes del número.
+/// La ventana de después empieza en el propio número, y sus dígitos cortan
+/// cualquier palabra que venga detrás.
+pub(crate) fn has_context_before(text: &str, start: usize, keywords: &[&str]) -> bool {
+    has_context(text, start, start, keywords)
+}
+
 /// Una sigla en mayúsculas también vale escrita con mayúscula inicial si la
 /// siguen dos puntos y justo después el número, como en un formulario:
 /// «Run: 12345678-5». «Run the job» o «Cc: juan, total …» siguen sin contar.

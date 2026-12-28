@@ -15,6 +15,8 @@ por tipo de documento:
 - **falsos positivos**: cosas ocultadas que no estaban marcadas (debe ser 0);
 - **tipo distinto**: números ocultados con otro tipo de documento (se informa).
 
+`erratas.txt` trae documentos con el dígito verificador mal escrito junto a su palabra clave: también deben ocultarse.
+
 `negativos.txt` no tiene marcas: es texto con muchos números que no son
 documentos (teléfonos, montos, pedidos, fechas).
 

@@ -20,17 +20,22 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         |raw, c| {
             // Un RUT nunca empieza con cero: «000987654» es otra cosa (por
             // ejemplo, un carné de extranjería peruano con ceros a la izquierda).
-            if c.starts_with('0') || !checksum::cl_rut(c) {
+            if c.starts_with('0') {
                 return None;
             }
+            let ok = checksum::cl_rut(c);
             // Sin guion, un número de 8 o 9 dígitos pasa por azar 1 de cada 11
             // veces: en ese caso se pide contexto.
             let formatted = raw.contains('-') && !raw.contains(' ');
-            Some(Check {
-                checksum: true,
-                formatted,
-                needs_context: !formatted,
-            })
+            Some(
+                Check {
+                    checksum: true,
+                    formatted,
+                    needs_context: !formatted,
+                    own_context: false,
+                }
+                .or_typo(ok),
+            )
         },
     )]
 }
