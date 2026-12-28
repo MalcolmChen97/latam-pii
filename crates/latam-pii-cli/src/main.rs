@@ -177,6 +177,14 @@ fn run(args: Args) -> Result<(), String> {
                 .map_err(|e| format!("{path} no es un vault válido: {e}"))?;
             let text = read_input(&args.input)?;
             write!(out, "{}", vault.restore(&text)).map_err(write_err)?;
+            let unknown = vault.unknown_placeholders(&text);
+            if !unknown.is_empty() {
+                eprintln!(
+                    "Aviso: {} marcador(es) sin valor en el vault: {}",
+                    unknown.len(),
+                    unknown.join(", ")
+                );
+            }
         }
         "kinds" => {
             for kind in detector.kinds() {

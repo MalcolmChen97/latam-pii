@@ -1,6 +1,9 @@
 //! Ocultar y restaurar documentos. / Redact and restore documents.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
+
+use regex::Regex;
 
 use crate::detector::{Detector, Finding};
 use crate::kind::IdKind;
@@ -52,27 +55,42 @@ pub struct Vault {
 impl Vault {
     /// Vuelve a poner los valores originales donde aparezcan sus marcadores.
     /// Puts the original values back wherever their placeholders appear.
+    ///
+    /// Tolera las variaciones que a veces devuelven los modelos: minúsculas y
+    /// espacios dentro de los corchetes (`[pe_dni_1]`, `[ PE_DNI_1 ]`). Para saber
+    /// qué marcadores no se pudieron restaurar, usa [`Vault::unknown_placeholders`].
     pub fn restore(&self, text: &str) -> String {
         if self.entries.is_empty() {
             return text.to_string();
         }
-        let mut out = String::with_capacity(text.len());
-        let mut rest = text;
-        'outer: while let Some(pos) = rest.find('[') {
-            out.push_str(&rest[..pos]);
-            let tail = &rest[pos..];
-            for (tag, original) in &self.entries {
-                if tail.starts_with(tag.as_str()) {
-                    out.push_str(original);
-                    rest = &tail[tag.len()..];
-                    continue 'outer;
+        let map: HashMap<&str, &str> = self
+            .entries
+            .iter()
+            .map(|(tag, original)| (tag.as_str(), original.as_str()))
+            .collect();
+        placeholder_regex()
+            .replace_all(text, |c: &regex::Captures<'_>| {
+                let tag = normalize_tag(&c[1]);
+                match map.get(tag.as_str()) {
+                    Some(original) => (*original).to_string(),
+                    None => c[0].to_string(),
                 }
-            }
-            out.push('[');
-            rest = &tail[1..];
-        }
-        out.push_str(rest);
-        out
+            })
+            .into_owned()
+    }
+
+    /// Marcadores con forma de `[PAIS_TIPO_N]` que aparecen en `text` y que este
+    /// vault no conoce, normalizados (por ejemplo `[PE_DNI_7]`). Sirve para avisar
+    /// cuando el modelo inventó o alteró un marcador que no se pudo restaurar.
+    /// Placeholders in `text` that this vault does not know.
+    pub fn unknown_placeholders(&self, text: &str) -> Vec<String> {
+        let known: HashSet<&str> = self.entries.iter().map(|(t, _)| t.as_str()).collect();
+        let mut seen = HashSet::new();
+        placeholder_regex()
+            .captures_iter(text)
+            .map(|c| normalize_tag(&c[1]))
+            .filter(|t| !known.contains(t.as_str()) && seen.insert(t.clone()))
+            .collect()
     }
 
     /// Cantidad de valores guardados. / Number of stored values.
@@ -96,6 +114,11 @@ impl Detector {
     /// Oculta los documentos con el estilo indicado. / Redacts with the given style.
     pub fn redact_with(&self, input: &str, style: Style) -> Redaction {
         let findings = self.detect(input);
+        // Marcadores que el texto ya traía, en cualquier variante, para no repetirlos.
+        let already_in_input: HashSet<String> = placeholder_regex()
+            .captures_iter(input)
+            .map(|c| normalize_tag(&c[1]))
+            .collect();
         let mut out = String::with_capacity(input.len());
         let mut vault = Vault::default();
         let mut by_value: HashMap<(IdKind, String), String> = HashMap::new();
@@ -115,7 +138,7 @@ impl Detector {
                             let tag = loop {
                                 *n += 1;
                                 let tag = format!("[{}_{}]", f.kind.code(), n);
-                                if !input.contains(&tag) {
+                                if !already_in_input.contains(&tag) {
                                     break tag;
                                 }
                             };
@@ -151,4 +174,16 @@ impl Detector {
             vault,
         }
     }
+}
+
+/// Un marcador como `[PE_DNI_1]`, también con minúsculas o espacios dentro.
+fn placeholder_regex() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| {
+        Regex::new(r"\[\s*([A-Za-z]{2}_[A-Za-z]+_[0-9]+)\s*\]").expect("patrón de marcador")
+    })
+}
+
+fn normalize_tag(inner: &str) -> String {
+    format!("[{}]", inner.to_ascii_uppercase())
 }

@@ -10,3 +10,4 @@
 - Comando de consola `latam-pii` (detect, redact, restore, kinds).
 - Paquete de Python (PyO3) y de JavaScript (WebAssembly).
 - Reconocedor para Microsoft Presidio (`latam_pii.presidio.LatamPiiRecognizer`).
+- `restore` acepta marcadores en minúsculas o con espacios (`[ pe_dni_1 ]`), y `unknown_placeholders` lista los que no tienen valor; la consola avisa de ellos.

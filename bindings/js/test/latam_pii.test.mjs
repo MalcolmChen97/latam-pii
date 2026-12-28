@@ -64,3 +64,9 @@ test("validar un número", () => {
   assert.equal(isValid("BR_CPF", "123.456.789-09"), true);
   assert.throws(() => isValid("XX", "1"), /tipo no soportado/);
 });
+
+test("restaurar tolerante y marcadores desconocidos", () => {
+  const r = new Detector().redact("DNI 12345678");
+  assert.equal(r.vault.restore("[ pe_dni_1 ]"), "12345678");
+  assert.deepEqual(r.vault.unknownPlaceholders("[PE_DNI_1] [PE_DNI_5]"), ["[PE_DNI_5]"]);
+});

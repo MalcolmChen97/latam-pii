@@ -71,3 +71,9 @@ def test_validar_un_numero():
     assert latam_pii.is_valid("BR_CPF", "123.456.789-09")
     with pytest.raises(ValueError, match="tipo no soportado"):
         latam_pii.is_valid("XX", "1")
+
+
+def test_restaurar_tolerante_y_desconocidos():
+    r = latam_pii.redact("DNI 12345678")
+    assert r.vault.restore("[ pe_dni_1 ]") == "12345678"
+    assert r.vault.unknown_placeholders("[PE_DNI_1] [PE_DNI_5]") == ["[PE_DNI_5]"]
