@@ -1,0 +1,44 @@
+Asunto: Alta de proveedor
+
+Hola Mariana:
+
+Te envío los datos para registrar a la empresa en el sistema. El RUC es {{PE_RUC:20689178767}} y el representante legal es Julio Quispe, con DNI {{PE_DNI:50690972}}. Si necesitas algo más me avisas.
+
+Saludos,
+Rosa
+---
+Asunto: Re: contrato de alquiler
+
+Buenas tardes, adjunto el contrato firmado. Mis datos: DNI N.º {{PE_DNI:39500982}}, domicilio en Jr. Amalia Puga 450, Cajamarca. El depósito de S/ 1 200 lo hice ayer con la operación 004512.
+---
+Asunto: Factura pendiente
+
+Estimados, la factura F001-00012345 a nombre de Comercial Andina (R.U.C. {{PE_RUC:15336300450}}) sigue sin pagarse. El monto es S/ 3 450,00.
+---
+Asunto: Documentos do novo colaborador
+
+Oi Carla, seguem os dados do Pedro Alves para o cadastro: CPF {{BR_CPF:895.733.797-08}}, empresa contratante CNPJ {{BR_CNPJ:66.265.371/4532-48}}. Ele começa na segunda.
+---
+Asunto: Datos para facturación
+
+Hola, para la factura usen RFC {{MX_RFC:SCR521219TF3}} y la CURP del responsable es {{MX_CURP:OUSP290611MMNXVLE2}}. Gracias.
+---
+Asunto: Cuenta de cobro
+
+Señores, adjunto la cuenta de cobro. Mi cédula de ciudadanía es {{CO_CC:1023456789}} y el NIT de la empresa es {{CO_NIT:900.123.456-8}}.
+---
+Asunto: Inscripción
+
+Hola, mi CUIT es {{AR_CUIT:23-84012854-7}} y mi DNI {{AR_DNI:30.123.456}}. Quedo atento.
+---
+Asunto: Postulación
+
+Estimado, envío mi currículum. RUT {{CL_RUT:8.506.228-K}}, disponibilidad inmediata.
+---
+Asunto: Trámite
+
+Buenos días, mi cédula es {{EC_CI:1734988973}} y el RUC de mi negocio {{EC_RUC:2009215522001}}.
+---
+Asunto: Pago a proveedor
+
+El RIF del proveedor es {{VE_RIF:J-03843057-1}} y la cédula del encargado {{VE_CI:V-12.345.678}}.

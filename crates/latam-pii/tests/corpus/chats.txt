@@ -1,0 +1,22 @@
+[09:12] Ana: oye me pasas tu dni para la reserva?
+[09:13] Luis: dale, es {{PE_DNI:50690972}}
+[09:13] Ana: listo, gracias
+---
+[18:40] cliente: buenas, quiero mi boleta con ruc
+[18:41] cliente: ruc {{PE_RUC:20689178767}}
+[18:41] tienda: perfecto, en un momento
+---
+[10:02] Rocío: mi DNI es {{PE_DNI:39 500 982}} jeje lo tengo así en la foto
+[10:03] Rocío: y mi celular 976 543 210
+---
+[21:15] Javi: el carnet de extranjería de mi primo es CE {{PE_CE:001234567}}
+---
+[08:30] Marcos: me passa seu cpf? {{BR_CPF:817.730.259-02}} é o meu
+---
+[14:22] Diego: mi rfc {{MX_RFC:VCD600403SN3}} por si lo ocupas para la factura
+---
+[19:05] Sofi: mi cedula {{CO_CC:52.345.678}} y ya
+---
+[12:00] Tomás: te paso mi cuil {{AR_CUIT:33-25211179-9}}
+---
+[16:47] Fran: mi rut es {{CL_RUT:1.480.715-2}}
