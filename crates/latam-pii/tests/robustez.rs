@@ -104,6 +104,26 @@ fn palabras_genericas_sirven_de_contexto() {
 }
 
 #[test]
+fn restaurar_tolera_minusculas_y_espacios_y_avisa_los_desconocidos() {
+    let r = Detector::new().redact("DNI 12345678");
+    let respuesta = "[pe_dni_1], [ PE_DNI_1 ], [PE_DNI_1] y [PE_DNI_2]";
+    assert_eq!(
+        r.vault.restore(respuesta),
+        "12345678, 12345678, 12345678 y [PE_DNI_2]"
+    );
+    assert_eq!(r.vault.unknown_placeholders(respuesta), vec!["[PE_DNI_2]"]);
+    assert!(r.vault.unknown_placeholders("[pe_dni_1]").is_empty());
+}
+
+#[test]
+fn marcador_en_minusculas_en_el_texto_original_no_se_confunde() {
+    let original = "Plantilla [pe_dni_1]; DNI real 12345678";
+    let r = Detector::new().redact(original);
+    assert_eq!(r.text, "Plantilla [pe_dni_1]; DNI real [PE_DNI_2]");
+    assert_eq!(r.vault.restore(&r.text), original);
+}
+
+#[test]
 fn texto_que_ya_trae_un_marcador_no_se_confunde_al_restaurar() {
     let original = "El cliente escribió [PE_DNI_1] en el formulario y su DNI es 12345678.";
     let r = Detector::new().redact(original);

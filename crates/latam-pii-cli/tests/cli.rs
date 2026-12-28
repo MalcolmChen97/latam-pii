@@ -78,3 +78,17 @@ fn kinds_lista_los_tipos() {
     assert_eq!(code, 0);
     assert!(out.contains("PE_RUC") && out.contains("PE_DNI") && out.contains("PE_CE"));
 }
+
+#[test]
+fn restore_avisa_marcadores_desconocidos() {
+    let dir = std::env::temp_dir().join(format!("latam-pii-cli-av-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let vault = dir.join("vault.json");
+    let vault = vault.to_str().unwrap();
+    run(&["redact", "--vault-out", vault], "DNI 12345678");
+    let (out, err, code) = run(&["restore", "--vault", vault], "[ pe_dni_1 ] y [PE_DNI_9]");
+    assert_eq!(code, 0);
+    assert_eq!(out, "12345678 y [PE_DNI_9]");
+    assert!(err.contains("[PE_DNI_9]"), "{err}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}

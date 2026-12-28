@@ -188,6 +188,12 @@ impl Vault {
         self.inner.restore(text)
     }
 
+    /// Marcadores del texto que este vault no conoce (por ejemplo, inventados por el modelo).
+    #[wasm_bindgen(js_name = unknownPlaceholders)]
+    pub fn unknown_placeholders(&self, text: &str) -> Vec<String> {
+        self.inner.unknown_placeholders(text)
+    }
+
     /// Serializa a una cadena JSON para guardarlo.
     #[wasm_bindgen(js_name = toJSONString)]
     pub fn to_json_string(&self) -> Result<String, JsError> {

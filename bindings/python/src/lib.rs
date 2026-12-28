@@ -84,6 +84,11 @@ impl PyVault {
         self.inner.restore(text)
     }
 
+    /// Marcadores del texto que este vault no conoce (por ejemplo, inventados por el modelo).
+    fn unknown_placeholders(&self, text: &str) -> Vec<String> {
+        self.inner.unknown_placeholders(text)
+    }
+
     /// Pares (marcador, valor original).
     fn entries(&self) -> Vec<(String, String)> {
         self.inner.entries.clone()

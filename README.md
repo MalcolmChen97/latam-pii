@@ -59,6 +59,11 @@ assert_eq!(r.text, "Cliente con DNI [PE_DNI_1], RUC [PE_RUC_1].");
 // Envías r.text al modelo. Con su respuesta, restauras los valores:
 let respuesta = "Registré el RUC [PE_RUC_1].";
 assert_eq!(r.vault.restore(respuesta), "Registré el RUC 20123456786.");
+
+// Si el modelo cambia el formato del marcador, igual se restaura:
+assert_eq!(r.vault.restore("RUC [pe_ruc_1]"), "RUC 20123456786");
+// Y puedes saber qué marcadores no tienen valor (por ejemplo, inventados):
+assert_eq!(r.vault.unknown_placeholders("[PE_DNI_9]"), vec!["[PE_DNI_9]"]);
 ```
 
 Otras opciones:
