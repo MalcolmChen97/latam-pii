@@ -14,6 +14,8 @@ from stdnum.ar import cuit
 from stdnum.br import cnpj, cpf
 from stdnum.cl import rut
 from stdnum.co import nit
+from stdnum.ec import ci as ec_ci_mod
+from stdnum.ec import ruc as ec_ruc_mod
 from stdnum.mx import curp, rfc
 from stdnum.pe import cui, ruc
 
@@ -166,6 +168,40 @@ def cl_rut():
     write("cl_rut.csv", rows)
 
 
+def _ec_complete(prefix, valid):
+    """Busca el último dígito que hace válido el número (o None)."""
+    for d in "0123456789":
+        if valid(prefix + d):
+            return prefix + d
+    return None
+
+
+def ec():
+    ci_rows, ruc_rows = [], []
+    while len(ci_rows) < 1000:
+        prov = f"{rng.choice(list(range(1, 25)) + [30]):02d}"
+        body = prov + str(rng.randint(0, 5)) + digits(6)
+        good = _ec_complete(body, ec_ci_mod.is_valid)
+        if not good:
+            continue
+        ci_rows.append((good, True))
+        n = digits(10)
+        ci_rows.append((n, ec_ci_mod.is_valid(n)))
+        # RUC de persona natural, entidad pública y sociedad.
+        natural = good + "001"
+        ruc_rows.append((natural, ec_ruc_mod.is_valid(natural)))
+        pub = _ec_complete(prov + "6" + digits(5), lambda x: ec_ruc_mod.is_valid(x + "0001"))
+        if pub:
+            ruc_rows.append((pub + "0001", ec_ruc_mod.is_valid(pub + "0001")))
+        jur = _ec_complete(prov + "9" + digits(6), lambda x: ec_ruc_mod.is_valid(x + "001"))
+        if jur:
+            ruc_rows.append((jur + "001", ec_ruc_mod.is_valid(jur + "001")))
+        n = digits(13)
+        ruc_rows.append((n, ec_ruc_mod.is_valid(n)))
+    write("ec_ci.csv", ci_rows)
+    write("ec_ruc.csv", ruc_rows)
+
+
 if __name__ == "__main__":
     pe_ruc()
     pe_dni()
@@ -176,3 +212,4 @@ if __name__ == "__main__":
     co_nit()
     ar_cuit()
     cl_rut()
+    ec()

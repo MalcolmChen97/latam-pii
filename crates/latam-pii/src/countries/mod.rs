@@ -10,6 +10,7 @@ mod ar;
 mod br;
 mod cl;
 mod co;
+mod ec;
 mod mx;
 mod pe;
 
@@ -57,6 +58,7 @@ pub(crate) fn recognizers_for(country: Country) -> Vec<Recognizer> {
         Country::BR => br::recognizers(),
         Country::CL => cl::recognizers(),
         Country::CO => co::recognizers(),
+        Country::EC => ec::recognizers(),
         Country::MX => mx::recognizers(),
         Country::PE => pe::recognizers(),
     }
