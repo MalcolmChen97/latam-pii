@@ -5,7 +5,7 @@ use crate::checksum;
 use crate::kind::IdKind;
 
 const RIF_CONTEXT: &[&str] = &["rif", "r.i.f", "registro de informacion fiscal"];
-const CI_CONTEXT: &[&str] = &["cedula", "cedula de identidad", "c.i", "ci"];
+const CI_CONTEXT: &[&str] = &["cedula", "cedula de identidad", "c.i", "CI"];
 
 pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![

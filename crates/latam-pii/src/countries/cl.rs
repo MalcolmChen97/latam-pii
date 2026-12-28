@@ -6,7 +6,7 @@ use crate::kind::IdKind;
 
 const RUT_CONTEXT: &[&str] = &[
     "rut",
-    "run",
+    "RUN",
     "r.u.t",
     "rol unico tributario",
     "rol unico nacional",

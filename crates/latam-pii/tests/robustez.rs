@@ -31,6 +31,29 @@ fn la_palabra_clave_no_alcanza_a_otros_numeros() {
 }
 
 #[test]
+fn siglas_ambiguas_en_minusculas_no_son_contexto() {
+    let d = Detector::new();
+    for t in [
+        "Moto de 150 cc, precio 12500000",
+        "main.cpp version 20231201",
+        "el ci del proyecto corre 12345678",
+    ] {
+        let found = d.detect(t);
+        assert!(found.is_empty(), "{t}: {found:?}");
+    }
+    // «12345678-5» tiene el formato del RUT con guion y su dígito es válido, así
+    // que se sigue ocultando (mejor de más que dejarlo pasar), pero «run» ya no
+    // cuenta como contexto.
+    let f = d.detect("run the job 12345678-5");
+    assert_eq!(f.len(), 1);
+    assert!(!f[0].has_context);
+    // En mayúsculas siguen sirviendo.
+    assert_eq!(d.detect("CC 80123456").len(), 1);
+    assert_eq!(d.detect("CE 001234567").len(), 1);
+    assert_eq!(d.detect("RUN 12345678-5").len(), 1);
+}
+
+#[test]
 fn texto_que_ya_trae_un_marcador_no_se_confunde_al_restaurar() {
     let original = "El cliente escribió [PE_DNI_1] en el formulario y su DNI es 12345678.";
     let r = Detector::new().redact(original);
