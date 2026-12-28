@@ -1,6 +1,6 @@
 # Cómo contribuir / Contributing
 
-Gracias por ayudar. El aporte más útil es **agregar un país o un documento**.
+Gracias por ayudar. El aporte más útil es **agregar un país o un documento**. En [docs/ISSUES_SUGERIDOS.md](docs/ISSUES_SUGERIDOS.md) hay una lista de países y documentos pendientes.
 
 ## Ramas
 

@@ -1,0 +1,94 @@
+# Construye los paquetes de Python (ruedas para Linux, macOS y Windows) y de
+# JavaScript, y los deja como artefactos descargables. No publica nada: subir a
+# PyPI o npm es un paso manual (ver docs/PUBLICAR.md).
+name: Paquetes
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  ruedas:
+    name: Ruedas ${{ matrix.os }} ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64
+          - os: ubuntu-latest
+            target: aarch64
+          - os: macos-latest
+            target: x86_64
+          - os: macos-latest
+            target: aarch64
+          - os: windows-latest
+            target: x64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: bindings/python
+          target: ${{ matrix.target }}
+          args: --release --out dist
+          manylinux: auto
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ruedas-${{ matrix.os }}-${{ matrix.target }}
+          path: bindings/python/dist
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: PyO3/maturin-action@v1
+        with:
+          working-directory: bindings/python
+          command: sdist
+          args: --out dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: bindings/python/dist
+
+  npm:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compilar
+        run: |
+          npm install -g wasm-pack
+          wasm-pack build --release --target bundler --out-dir pkg --out-name latam_pii
+          # wasm-pack usa el nombre del crate; el paquete de npm se llama latam-pii.
+          node -e "const f='pkg/package.json';const p=require('./'+f);p.name='latam-pii';require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
+          cp README.md pkg/README.md
+          npm pack ./pkg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: npm
+          path: bindings/js/*.tgz
+
+  crate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Revisar que el crate se puede empaquetar
+        run: cargo package -p latam-pii
