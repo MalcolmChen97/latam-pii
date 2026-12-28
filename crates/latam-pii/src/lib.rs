@@ -32,10 +32,12 @@ mod detector;
 mod kind;
 mod redact;
 mod text;
+mod validate;
 
 pub use detector::{Detector, DetectorBuilder, Finding};
 pub use kind::{Country, IdKind};
 pub use redact::{Redaction, Style, Vault};
+pub use validate::is_valid;
 
 // Los ejemplos de Rust del README se compilan y ejecutan como pruebas.
 #[cfg(doctest)]

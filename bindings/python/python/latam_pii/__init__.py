@@ -7,11 +7,23 @@ Ejemplo:
     'Mi DNI es [PE_DNI_1]'
     >>> r.vault.restore("Tu DNI [PE_DNI_1] quedó registrado")
     'Tu DNI 12345678 quedó registrado'
+    >>> latam_pii.is_valid("PE_RUC", "20123456786")
+    True
 """
 
-from ._latam_pii import Detector, Finding, Redaction, Vault, __version__, countries
+from ._latam_pii import Detector, Finding, Redaction, Vault, __version__, countries, is_valid
 
-__all__ = ["Detector", "Finding", "Redaction", "Vault", "countries", "redact", "detect", "__version__"]
+__all__ = [
+    "Detector",
+    "Finding",
+    "Redaction",
+    "Vault",
+    "countries",
+    "detect",
+    "is_valid",
+    "redact",
+    "__version__",
+]
 
 _default = None
 

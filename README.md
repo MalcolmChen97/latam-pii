@@ -78,6 +78,9 @@ for f in d.detect("RUC 20123456786") {
     println!("{} {} {:.2}", f.kind, f.text, f.confidence);
 }
 
+// Validar un número suelto, por ejemplo en un formulario.
+assert!(latam_pii::is_valid(IdKind::PeRuc, "20123456786"));
+
 // Otros estilos (no reversibles): [PE_RUC] o ***********
 let etiqueta = d.redact_with("RUC 20123456786", Style::Label).text;
 let mascara = d.redact_with("RUC 20123456786", Style::Mask).text;

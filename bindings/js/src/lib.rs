@@ -209,6 +209,14 @@ impl Vault {
     }
 }
 
+/// Comprueba si `value` es un número válido del tipo `kind` (por ejemplo "PE_RUC").
+#[wasm_bindgen(js_name = isValid)]
+pub fn is_valid(kind: &str, value: &str) -> Result<bool, JsError> {
+    let kind = core::IdKind::from_code(kind)
+        .ok_or_else(|| JsError::new(&format!("tipo no soportado: {kind}")))?;
+    Ok(core::is_valid(kind, value))
+}
+
 /// Códigos de todos los países soportados.
 #[wasm_bindgen]
 pub fn countries() -> Vec<String> {
