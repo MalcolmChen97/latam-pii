@@ -258,3 +258,78 @@ fn numeros_con_espacios_no_cortan_telefonos_ni_tarjetas() {
         "DNI [PE_DNI_1] 21 años"
     );
 }
+
+#[test]
+fn documento_con_espacios_seguido_de_otro_numero_se_oculta() {
+    let d = Detector::new();
+    for (t, esperado) in [
+        ("DNI 45 678 912 987 654 321", "DNI [PE_DNI_1] 987 654 321"),
+        ("DNI: 45 678 912 100 soles", "DNI: [PE_DNI_1] 100 soles"),
+        (
+            "DNI Nº 45 678 912 987 654 321",
+            "DNI Nº [PE_DNI_1] 987 654 321",
+        ),
+        ("CPF 529 982 247 25 100 reais", "CPF [BR_CPF_1] 100 reais"),
+    ] {
+        assert_eq!(d.redact(t).text, esperado);
+    }
+}
+
+#[test]
+fn el_ordinal_no_cuenta_como_letra_pegada() {
+    let d = Detector::new();
+    for (t, esperado) in [
+        ("DNI Nº12345678", "DNI Nº[PE_DNI_1]"),
+        ("DNI Nº 12345678", "DNI Nº [PE_DNI_1]"),
+        ("Documento Nº 12345678", "Documento Nº [PE_DNI_1]"),
+        ("Documento Nº12345678", "Documento Nº[PE_DNI_1]"),
+        ("RUC Nº20123456786", "RUC Nº[PE_RUC_1]"),
+    ] {
+        assert_eq!(d.redact(t).text, esperado);
+    }
+}
+
+#[test]
+fn frases_inequivocas_sirven_para_colombia_y_argentina() {
+    use latam_pii::Country;
+    let co = Detector::builder().countries([Country::CO]).build();
+    let ar = Detector::builder().countries([Country::AR]).build();
+    for (d, t, esperado) in [
+        (
+            &co,
+            "Documento de identidad: 1234567890",
+            "Documento de identidad: [CO_CC_1]",
+        ),
+        (
+            &co,
+            "Nº de documento: 80.123.456",
+            "Nº de documento: [CO_CC_1]",
+        ),
+        (
+            &ar,
+            "Nro. de documento: 30123456",
+            "Nro. de documento: [AR_DNI_1]",
+        ),
+        (
+            &ar,
+            "Nro. de documento: 30 123 456 100 pesos",
+            "Nro. de documento: [AR_DNI_1] 100 pesos",
+        ),
+    ] {
+        assert_eq!(d.redact(t).text, esperado);
+    }
+    // «documento» a secas no alcanza, ni la frase si hay otra palabra en medio.
+    for t in [
+        "Documento: 30.123.456",
+        "documento 1234567890",
+        "Nro. de documento factura 1234567890",
+    ] {
+        assert!(co.detect(t).is_empty(), "{t}");
+        assert!(ar.detect(t).is_empty(), "{t}");
+    }
+    // Con todos los países, 8 dígitos siguen saliendo como DNI peruano.
+    let r = Detector::new().redact("Documento de identidad: 12345678 y nada más");
+    assert_eq!(r.text, "Documento de identidad: [PE_DNI_1] y nada más");
+    let r = Detector::new().redact("Nro. de documento: 12345678");
+    assert_eq!(r.text, "Nro. de documento: [PE_DNI_1]");
+}

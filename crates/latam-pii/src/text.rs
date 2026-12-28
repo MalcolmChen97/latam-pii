@@ -25,8 +25,14 @@ pub(crate) fn compact(s: &str) -> String {
         .collect()
 }
 
+/// Letra o dígito. Unicode cuenta «º» y «ª» como letras, pero en «Nº12345678»
+/// son un signo: no forman parte del número ni de la palabra.
+fn is_alnum(c: char) -> bool {
+    c.is_alphanumeric() && !matches!(c, 'º' | 'ª')
+}
+
 fn is_word(c: char) -> bool {
-    c.is_alphanumeric() || c == '&'
+    is_alnum(c) || c == '&'
 }
 
 /// Comprueba que el tramo `start..end` no esté pegado a otras letras o dígitos,
@@ -56,23 +62,20 @@ pub(crate) fn boundary_after(text: &str, end: usize) -> bool {
     }
 }
 
-/// Justo antes o justo después de `start..end` hay otro grupo de 3 dígitos o más
-/// separado por un espacio, como pasa dentro de un teléfono o una tarjeta. Un
-/// grupo de 1 o 2 dígitos («21 años», «12/03») no cuenta.
-pub(crate) fn spaced_group_around(text: &str, start: usize, end: usize) -> bool {
-    let after = &text[end..];
-    if let Some(rest) = after.strip_prefix(' ') {
-        if rest.bytes().take_while(u8::is_ascii_digit).count() >= 3 {
-            return true;
-        }
-    }
-    let before = &text[..start];
-    if let Some(rest) = before.strip_suffix(' ') {
-        if rest.bytes().rev().take_while(u8::is_ascii_digit).count() >= 3 {
-            return true;
-        }
-    }
-    false
+/// Justo antes de `start` hay otro grupo de 3 dígitos o más separado por un
+/// espacio, como pasa dentro de un teléfono o una tarjeta. Un grupo de 1 o 2
+/// dígitos («21 años», «12/03») no cuenta.
+pub(crate) fn spaced_group_before(text: &str, start: usize) -> bool {
+    text[..start]
+        .strip_suffix(' ')
+        .is_some_and(|rest| rest.bytes().rev().take_while(u8::is_ascii_digit).count() >= 3)
+}
+
+/// Como [`spaced_group_before`], pero justo después de `end`.
+pub(crate) fn spaced_group_after(text: &str, end: usize) -> bool {
+    text[end..]
+        .strip_prefix(' ')
+        .is_some_and(|rest| rest.bytes().take_while(u8::is_ascii_digit).count() >= 3)
 }
 
 /// El número viene pegado a una de sus palabras clave, como en `DNI12345678`:
@@ -170,36 +173,97 @@ const FILLER: &[&str] = &[
     "de", "del", "es", "nro", "no", "n", "num", "numero", "mi", "su",
 ];
 
-/// Una palabra genérica («documento», «identidad»…) está justo antes de `start`,
-/// con solo signos o palabras de relleno en medio. «documento factura F0012345»
-/// no cuenta, porque «factura» está en medio.
-pub(crate) fn generic_right_before(text: &str, start: usize) -> bool {
+/// Signos que pueden ir entre la palabra clave y el número.
+fn is_filler_sign(c: char) -> bool {
+    c.is_whitespace() || ":.#°ºª-=()".contains(c)
+}
+
+/// Una de las palabras clave está justo antes de `start`, con solo signos o
+/// palabras de relleno en medio: «DNI 45 678 912», «DNI Nº: 45 678 912».
+pub(crate) fn keyword_right_before(text: &str, start: usize, keywords: &[&str]) -> bool {
+    let raw: String = {
+        let rev: Vec<char> = text[..start].chars().rev().take(BEFORE).collect();
+        rev.into_iter().rev().collect()
+    };
+    let folded = fold(&raw);
+    keywords.iter().any(|k| {
+        let hay = if k.bytes().any(|c| c.is_ascii_uppercase()) {
+            &raw
+        } else {
+            &folded
+        };
+        let found = word_positions(hay, k).any(|(_, e)| {
+            let gap = fold(&hay[e..]);
+            gap.chars().all(|c| is_alnum(c) || is_filler_sign(c))
+                && gap
+                    .split(|c: char| !is_alnum(c))
+                    .all(|w| w.is_empty() || FILLER.contains(&w))
+        });
+        found
+    })
+}
+
+/// Las palabras que hay antes de `start`, normalizadas y de la más cercana a la
+/// más lejana. Vacío si entre la última y el número hay algo más que signos.
+fn words_before(text: &str, start: usize) -> Vec<String> {
     let before: String = {
         let rev: Vec<char> = text[..start].chars().rev().take(BEFORE).collect();
         rev.into_iter().rev().collect()
     };
     let folded = fold(&before);
-    // Lo que hay entre la última palabra y el número debe ser solo signos.
     let tail_ok = folded
         .chars()
         .rev()
-        .take_while(|c| !c.is_alphanumeric())
-        .all(|c| c.is_whitespace() || ":.#°º-=()".contains(c));
+        .take_while(|c| !is_alnum(*c))
+        .all(is_filler_sign);
     if !tail_ok {
-        return false;
+        return Vec::new();
     }
-    let mut words = folded
-        .split(|c: char| !c.is_alphanumeric())
+    folded
+        .split(|c: char| !is_alnum(c))
         .filter(|w| !w.is_empty())
-        .rev();
-    for _ in 0..4 {
-        match words.next() {
-            Some(w) if crate::countries::GENERIC_CONTEXT.contains(&w) => return true,
-            Some(w) if FILLER.contains(&w) => continue,
-            _ => return false,
-        }
+        .rev()
+        .map(str::to_string)
+        .collect()
+}
+
+/// Cuántas palabras de relleno se aceptan entre la palabra genérica y el número.
+const MAX_FILLER: usize = 3;
+
+/// Una palabra genérica («documento», «identidad»…) está justo antes de `start`,
+/// con solo signos o palabras de relleno en medio. «documento factura F0012345»
+/// no cuenta, porque «factura» está en medio.
+pub(crate) fn generic_right_before(text: &str, start: usize) -> bool {
+    generic_position(&words_before(text, start)).is_some()
+}
+
+/// Como [`generic_right_before`], pero exige una frase que solo se usa para el
+/// documento de una persona: «documento de identidad» o «nro. de documento».
+/// «documento 1234567» no cuenta.
+pub(crate) fn generic_phrase_right_before(text: &str, start: usize) -> bool {
+    let words = words_before(text, start);
+    let Some(i) = generic_position(&words) else {
+        return false;
+    };
+    let previous = words[i + 1..]
+        .iter()
+        .map(String::as_str)
+        .find(|w| *w != "de");
+    match words[i].as_str() {
+        "documento" => previous.is_some_and(|w| matches!(w, "nro" | "no" | "n" | "num" | "numero")),
+        _ => previous == Some("documento"),
     }
-    false
+}
+
+/// Posición de la palabra genérica más cercana, saltando el relleno.
+fn generic_position(words: &[String]) -> Option<usize> {
+    let i = words
+        .iter()
+        .take(MAX_FILLER + 1)
+        .position(|w| !FILLER.contains(&w.as_str()))?;
+    crate::countries::GENERIC_CONTEXT
+        .contains(&words[i].as_str())
+        .then_some(i)
 }
 
 /// Hay otro número largo (6 dígitos o más, contando separadores `.`, `-` o un
@@ -272,10 +336,43 @@ fn palabra_generica_justo_antes() {
     assert!(at("Mi documento es "));
     assert!(at("documento de identidad "));
     assert!(at("N° de documento nro. "));
+    assert!(at("Documento Nº "));
+    assert!(at("Documento Nº"));
     assert!(!at("Adjunto el documento factura "));
     assert!(!at("Documento: expediente "));
     assert!(!at("ver doc "));
     assert!(!at("documento, pedido "));
+}
+
+#[cfg(test)]
+#[test]
+fn frase_generica_justo_antes() {
+    let at = |t: &str| generic_phrase_right_before(t, t.len());
+    assert!(at("Documento de identidad: "));
+    assert!(at("documento de identidad nro. "));
+    assert!(at("Nro. de documento: "));
+    assert!(at("N° de documento "));
+    assert!(at("Nº documento: "));
+    assert!(at("Número de documento de identidad es "));
+    assert!(!at("documento "));
+    assert!(!at("Documento: "));
+    assert!(!at("Documento Nº "));
+    assert!(!at("Nro. de documento factura "));
+    assert!(!at("identidad "));
+}
+
+#[cfg(test)]
+#[test]
+fn palabra_propia_justo_antes() {
+    let at = |t: &str| keyword_right_before(t, t.len(), &["dni", "CC"]);
+    assert!(at("DNI "));
+    assert!(at("mi dni es: "));
+    assert!(at("DNI Nº "));
+    assert!(at("CC No. "));
+    assert!(!at("cc "));
+    assert!(!at("DNI pendiente, tel "));
+    assert!(!at("DNI, "));
+    assert!(!at("DNI 987 "));
 }
 
 #[cfg(test)]

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::countries::{recognizers_for, Recognizer};
+use crate::countries::{recognizers_for, Generic, Recognizer};
 use crate::kind::{Country, IdKind};
 use crate::text;
 
@@ -143,15 +143,27 @@ impl Detector {
             return None;
         }
         let raw = &input[start..end];
+        let phrase =
+            rec.generic == Generic::Phrase && text::generic_phrase_right_before(input, start);
         // Un número escrito con espacios no puede ser un trozo de otro más largo
         // (un teléfono o una tarjeta): «+51 987 654 321» no tiene un DNI dentro.
-        if raw.contains(' ') && text::spaced_group_around(input, start, end) {
+        // Pero si su propia palabra clave está justo antes, el número empieza ahí y lo
+        // que sigue es otra cosa: «DNI 45 678 912 987 654 321».
+        if raw.contains(' ')
+            && (text::spaced_group_before(input, start)
+                || (text::spaced_group_after(input, end)
+                    && !glued
+                    && !phrase
+                    && !text::keyword_right_before(input, start, rec.context)))
+        {
             return None;
         }
         let normalized = text::compact(raw);
         let check = (rec.check)(raw, &normalized)?;
         let own_context = glued || text::has_context(input, start, end, rec.context);
-        let has_context = own_context || (rec.generic && text::generic_right_before(input, start));
+        let has_context = own_context
+            || phrase
+            || (rec.generic == Generic::Word && text::generic_right_before(input, start));
         if check.needs_context && !has_context {
             return None;
         }
@@ -165,7 +177,9 @@ impl Detector {
             confidence += 0.3;
         }
         if has_context {
-            confidence += 0.15;
+            // La frase genérica pesa menos: sirve a varios países, y así un número
+            // de 8 dígitos sigue saliendo como DNI peruano si se buscan todos.
+            confidence += if phrase && !own_context { 0.1 } else { 0.15 };
         }
         if check.formatted {
             confidence += 0.05;

@@ -42,6 +42,8 @@ struct Medida {
 
 fn medir(nombre: &str, contenido: &str, detector: &latam_pii::Detector) -> Medida {
     let mut m = Medida::default();
+    // En Windows git puede dejar los archivos con CRLF, y no se separarían.
+    let contenido = contenido.replace("\r\n", "\n");
     for doc in contenido.split("\n---\n") {
         m.documentos += 1;
         let (texto, esperados) = quitar_marcas(doc);

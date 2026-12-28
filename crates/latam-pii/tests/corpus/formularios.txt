@@ -59,3 +59,8 @@ RIF: {{VE_RIF:P746687759}}
 FICHA
 Nombre: Ignacio Fuentes
 Run: {{CL_RUT:123456785}}
+---
+AFILIACIÓN
+Nombre: Camila Restrepo
+Documento de identidad: {{CO_CC:1234567890}}
+Ciudad: Medellín
