@@ -80,6 +80,20 @@ fn el_contexto_decide_entre_ruc_peruano_y_cuit_argentino() {
 }
 
 #[test]
+fn ruc_peruano_con_guiones_y_su_palabra_clave_sale_como_ruc() {
+    let d = Detector::new();
+    let f = d.detect("RUC: 20-12345678-6");
+    assert_eq!(f.len(), 1);
+    assert_eq!(f[0].kind, IdKind::PeRuc);
+    assert_eq!(f[0].text, "20-12345678-6");
+    // Con «CUIT» cerca, el mismo número sale como CUIT.
+    assert_eq!(d.detect("CUIT: 20-12345678-6")[0].kind, IdKind::ArCuit);
+    // Solo con Perú activo, con guiones y sin contexto, también se oculta.
+    let pe = Detector::builder().countries([Country::PE]).build();
+    assert_eq!(pe.detect("número 20-12345678-6")[0].kind, IdKind::PeRuc);
+}
+
+#[test]
 fn ocultar_y_restaurar_ida_y_vuelta() {
     let original = "Empleada CUIL 27-12345678-0, DNI 12.345.678.";
     let r = Detector::builder()
