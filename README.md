@@ -102,7 +102,7 @@ print(r.text)                                  # Mi DNI es [PE_DNI_1]
 print(r.vault.restore("DNI [PE_DNI_1] listo"))  # DNI 12345678 listo
 ```
 
-En Python las posiciones (`start`, `end`) están en caracteres. Más en [bindings/python](bindings/python/README.md).
+En Python las posiciones (`start`, `end`) están en caracteres. Si ya usas Microsoft Presidio, `latam_pii.presidio.LatamPiiRecognizer` suma estos documentos a tu analizador. Más en [bindings/python](bindings/python/README.md).
 
 ### Desde JavaScript (WebAssembly)
 
@@ -205,7 +205,7 @@ assert_eq!(r.vault.restore("RUC [PE_RUC_1]"), "RUC 20123456786");
 
 JavaScript: build the WebAssembly package with `wasm-pack` in `bindings/js` (see [its README](bindings/js/README.md)); offsets are UTF-16 based.
 
-Python: build it with `maturin develop` in `bindings/python` (see [its README](bindings/python/README.md)); offsets are character based.
+Python: build it with `maturin develop` in `bindings/python` (see [its README](bindings/python/README.md)); offsets are character based. `latam_pii.presidio.LatamPiiRecognizer` plugs these documents into a Microsoft Presidio analyzer.
 
 Command line: `cargo install --git https://github.com/roimerbautista/latam-pii latam-pii-cli`, then `latam-pii --help`.
 

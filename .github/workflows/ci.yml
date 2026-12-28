@@ -48,7 +48,7 @@ jobs:
         run: |
           python -m venv .venv
           . .venv/bin/activate
-          pip install maturin pytest
+          pip install maturin pytest presidio-analyzer
           maturin develop
           pytest -q tests
 

@@ -17,6 +17,9 @@ classifiers = [
     "Topic :: Text Processing",
 ]
 
+[project.optional-dependencies]
+presidio = ["presidio-analyzer>=2.2"]
+
 [project.urls]
 Repository = "https://github.com/roimerbautista/latam-pii"
 
