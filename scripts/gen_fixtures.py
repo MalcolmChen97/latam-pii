@@ -11,6 +11,7 @@ import random
 from pathlib import Path
 
 from stdnum.br import cnpj, cpf
+from stdnum.mx import curp, rfc
 from stdnum.pe import cui, ruc
 
 OUT = Path(__file__).resolve().parent.parent / "crates/latam-pii/tests/fixtures"
@@ -79,8 +80,59 @@ def br_cnpj():
     write("br_cnpj.csv", rows)
 
 
+LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+CONSONANTS = "BCDFGHJKLMNPQRSTVWXYZ"
+STATES = sorted(curp._valid_states)
+
+
+def date6():
+    return f"{rng.randint(0, 99):02d}{rng.randint(1, 12):02d}{rng.randint(1, 28):02d}"
+
+
+def mx_curp():
+    rows = []
+    while len(rows) < 1000:
+        start = "".join(rng.choice(LETTERS) for _ in range(4))
+        if start in curp._name_blacklist:
+            continue
+        body = (
+            start
+            + date6()
+            + rng.choice("HM")
+            + rng.choice(STATES)
+            + "".join(rng.choice(CONSONANTS) for _ in range(3))
+            + rng.choice("0123456789ABCDEFGHIJ")
+        )
+        good = body + curp.calc_check_digit(body)
+        bad = body + str((int(good[-1]) + rng.randint(1, 9)) % 10)
+        rows.append((good, curp.is_valid(good)))
+        rows.append((bad, curp.is_valid(bad)))
+    write("mx_curp.csv", rows)
+
+
+def mx_rfc():
+    rows = []
+    alnum = "123456789ABCDEFGHIJKLMNPQRSTUVWXYZ"
+    while len(rows) < 1000:
+        letters = rng.choice([3, 4])
+        start = "".join(rng.choice(LETTERS) for _ in range(letters))
+        if letters == 4 and start in rfc._name_blacklist:
+            continue
+        body = start + date6() + rng.choice(alnum) + rng.choice(alnum)
+        good = body + rfc.calc_check_digit(body)
+        if not good[-1].isalnum():
+            continue
+        bad_char = rng.choice([c for c in "0123456789A" if c != good[-1]])
+        bad = body + bad_char
+        rows.append((good, rfc.is_valid(good, validate_check_digits=True)))
+        rows.append((bad, rfc.is_valid(bad, validate_check_digits=True)))
+    write("mx_rfc.csv", rows)
+
+
 if __name__ == "__main__":
     pe_ruc()
     pe_dni()
     br_cpf()
     br_cnpj()
+    mx_curp()
+    mx_rfc()

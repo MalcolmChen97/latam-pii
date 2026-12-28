@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión en desarrollo. Por ahora cubre **Perú** y **Brasil**; los demás países se agregan uno por uno. Todavía no está publicada en crates.io.
+> **Estado:** primera versión en desarrollo. Por ahora cubre **Perú**, **Brasil** y **México**; los demás países se agregan uno por uno. Todavía no está publicada en crates.io.
 
 ## Por qué
 
@@ -25,7 +25,10 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `BR_CPF` | CPF de Brasil | Dos dígitos verificadores. Se detecta sin contexto. |
 | `BR_CNPJ` | CNPJ de Brasil, también el alfanumérico que se emite desde julio de 2026 | Dos dígitos verificadores. El alfanumérico sin puntos ni barra necesita contexto («CNPJ»). |
 
-Próximos países, en este orden: México (CURP, RFC), Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI) y Chile (RUT).
+| `MX_CURP` | CURP de México | Fecha, sexo, entidad y dígito verificador. Se detecta sin contexto. |
+| `MX_RFC` | RFC de México con homoclave (personas y empresas) | Fecha y dígito verificador. Si el verificador no cuadra (pasa con RFC antiguos), igual se oculta, con menos confianza. |
+
+Próximos países, en este orden: Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI) y Chile (RUT).
 
 ## Cómo se usa
 
@@ -123,7 +126,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version in development. It currently covers **Peru** and **Brazil**; other countries are added one at a time. Not yet published on crates.io.
+> **Status:** first version in development. It currently covers **Peru**, **Brazil** and **Mexico**; other countries are added one at a time. Not yet published on crates.io.
 
 ### Why
 
@@ -138,6 +141,8 @@ The most used open source PII tools (such as Microsoft Presidio) ship recognizer
 | `PE_CE` | Peru foreigner ID card (carné de extranjería) | Requires a nearby keyword. |
 | `BR_CPF` | Brazil CPF | Two check digits. Detected without context. |
 | `BR_CNPJ` | Brazil CNPJ, including the alphanumeric format issued since July 2026 | Two check digits. Unformatted alphanumeric values require context. |
+| `MX_CURP` | Mexico CURP | Date, sex, state and check digit. Detected without context. |
+| `MX_RFC` | Mexico RFC with homoclave | Date and check digit; a wrong check digit (seen in old RFCs) lowers confidence but is still redacted. |
 
 ### Usage
 

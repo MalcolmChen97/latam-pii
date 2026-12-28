@@ -74,3 +74,78 @@ pub fn br_cnpj(n: &str) -> bool {
     let d2 = (11 - weighted(&values, &w2) % 11) % 11 % 10;
     u32::from(bytes[12] - b'0') == d1 && u32::from(bytes[13] - b'0') == d2
 }
+
+const CURP_ALPHABET: &str = "0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ";
+const RFC_ALPHABET: &str = "0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ Ñ";
+
+fn index_in(alphabet: &str, c: char) -> Option<u32> {
+    alphabet.chars().position(|a| a == c).map(|p| p as u32)
+}
+
+/// Dígito verificador (posición 18) de la CURP de México.
+pub fn mx_curp_check(n: &str) -> bool {
+    let chars: Vec<char> = n.chars().collect();
+    if chars.len() != 18 {
+        return false;
+    }
+    let mut sum = 0;
+    for (i, c) in chars[..17].iter().enumerate() {
+        let Some(v) = index_in(CURP_ALPHABET, *c) else {
+            return false;
+        };
+        sum += v * (18 - i as u32);
+    }
+    let expected = (10 - sum % 10) % 10;
+    chars[17].to_digit(10) == Some(expected)
+}
+
+/// Homoclave y dígito verificador (últimos 3 caracteres) del RFC de México.
+pub fn mx_rfc_check(n: &str) -> bool {
+    let chars: Vec<char> = n.chars().collect();
+    if chars.len() != 12 && chars.len() != 13 {
+        return false;
+    }
+    // Homoclave: [1-9A-V][1-9A-Z], y el verificador es un dígito o una A.
+    let h = &chars[chars.len() - 3..];
+    let first_ok = matches!(h[0], '1'..='9' | 'A'..='V');
+    let second_ok = matches!(h[1], '1'..='9' | 'A'..='Z');
+    let last_ok = h[2].is_ascii_digit() || h[2] == 'A';
+    if !(first_ok && second_ok && last_ok) {
+        return false;
+    }
+    let body = &chars[..chars.len() - 1];
+    // Se rellena a 12 caracteres con espacios a la izquierda (personas morales).
+    let padded: Vec<char> = std::iter::repeat(' ')
+        .take(12 - body.len())
+        .chain(body.iter().copied())
+        .collect();
+    let mut sum = 0;
+    for (i, c) in padded.iter().enumerate() {
+        let Some(v) = index_in(RFC_ALPHABET, *c) else {
+            return false;
+        };
+        sum += v * (13 - i as u32);
+    }
+    let idx = ((11 - sum % 11) % 11) as usize;
+    RFC_ALPHABET.chars().nth(idx) == chars.last().copied()
+}
+
+/// Fecha AAMMDD válida (con el siglo indicado).
+pub fn valid_yymmdd(s: &str, century: u32) -> bool {
+    let Some(d) = digits(s) else { return false };
+    if d.len() != 6 {
+        return false;
+    }
+    let year = century + d[0] * 10 + d[1];
+    let month = d[2] * 10 + d[3];
+    let day = d[4] * 10 + d[5];
+    let leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    let max = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if leap => 29,
+        2 => 28,
+        _ => return false,
+    };
+    (1..=max).contains(&day)
+}
