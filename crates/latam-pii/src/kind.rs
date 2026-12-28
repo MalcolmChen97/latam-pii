@@ -12,6 +12,8 @@ pub enum Country {
     AR,
     /// Brasil / Brazil
     BR,
+    /// Chile
+    CL,
     /// Colombia
     CO,
     /// México / Mexico
@@ -28,6 +30,7 @@ impl Country {
         Country::MX,
         Country::CO,
         Country::AR,
+        Country::CL,
         Country::BR,
     ];
 
@@ -36,6 +39,7 @@ impl Country {
         match self {
             Country::AR => "AR",
             Country::BR => "BR",
+            Country::CL => "CL",
             Country::CO => "CO",
             Country::MX => "MX",
             Country::PE => "PE",
@@ -55,6 +59,7 @@ impl Country {
         match self {
             Country::AR => &[IdKind::ArCuit, IdKind::ArDni],
             Country::BR => &[IdKind::BrCnpj, IdKind::BrCpf],
+            Country::CL => &[IdKind::ClRut],
             Country::CO => &[IdKind::CoNit, IdKind::CoCc],
             Country::MX => &[IdKind::MxCurp, IdKind::MxRfc],
             Country::PE => &[IdKind::PeRuc, IdKind::PeDni, IdKind::PeCe],
@@ -85,6 +90,9 @@ pub enum IdKind {
     /// Brasil: CNPJ (14 caracteres, numérico o alfanumérico).
     #[cfg_attr(feature = "serde", serde(rename = "BR_CNPJ"))]
     BrCnpj,
+    /// Chile: RUT / RUN con dígito verificador (0-9 o K).
+    #[cfg_attr(feature = "serde", serde(rename = "CL_RUT"))]
+    ClRut,
     /// Colombia: NIT con dígito de verificación de la DIAN.
     #[cfg_attr(feature = "serde", serde(rename = "CO_NIT"))]
     CoNit,
@@ -116,6 +124,7 @@ impl IdKind {
             IdKind::ArDni => "AR_DNI",
             IdKind::BrCpf => "BR_CPF",
             IdKind::BrCnpj => "BR_CNPJ",
+            IdKind::ClRut => "CL_RUT",
             IdKind::CoNit => "CO_NIT",
             IdKind::CoCc => "CO_CC",
             IdKind::MxCurp => "MX_CURP",
@@ -131,6 +140,7 @@ impl IdKind {
         match self {
             IdKind::ArCuit | IdKind::ArDni => Country::AR,
             IdKind::BrCpf | IdKind::BrCnpj => Country::BR,
+            IdKind::ClRut => Country::CL,
             IdKind::CoNit | IdKind::CoCc => Country::CO,
             IdKind::MxCurp | IdKind::MxRfc => Country::MX,
             IdKind::PeDni | IdKind::PeRuc | IdKind::PeCe => Country::PE,
@@ -144,6 +154,7 @@ impl IdKind {
             IdKind::ArDni => "DNI (Argentina)",
             IdKind::BrCpf => "CPF (Brasil)",
             IdKind::BrCnpj => "CNPJ (Brasil)",
+            IdKind::ClRut => "RUT/RUN (Chile)",
             IdKind::CoNit => "NIT (Colombia)",
             IdKind::CoCc => "Cédula de ciudadanía (Colombia)",
             IdKind::MxCurp => "CURP (México)",
@@ -158,5 +169,25 @@ impl IdKind {
 impl fmt::Display for IdKind {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.code())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn all_incluye_cada_pais_y_sus_tipos() {
+        // Si agregas un país, súmalo aquí y en `Country::ALL`.
+        for code in ["AR", "BR", "CL", "CO", "MX", "PE"] {
+            let c =
+                Country::from_code(code).unwrap_or_else(|| panic!("{code} falta en Country::ALL"));
+            assert_eq!(c.code(), code);
+            for k in c.kinds() {
+                assert_eq!(k.country(), c, "{k}");
+                assert!(k.code().starts_with(code), "{k}");
+            }
+        }
+        assert_eq!(Country::ALL.len(), 6);
     }
 }

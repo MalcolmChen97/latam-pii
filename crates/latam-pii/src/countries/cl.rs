@@ -1,0 +1,34 @@
+//! Chile: RUT/RUN.
+
+use super::{Check, Recognizer};
+use crate::checksum;
+use crate::kind::IdKind;
+
+const RUT_CONTEXT: &[&str] = &[
+    "rut",
+    "run",
+    "r.u.t",
+    "rol unico tributario",
+    "rol unico nacional",
+];
+
+pub(super) fn recognizers() -> Vec<Recognizer> {
+    vec![Recognizer::new(
+        IdKind::ClRut,
+        r"\d{1,2}\.\d{3}\.\d{3}\s?-\s?[0-9Kk]|\d{7,8}-[0-9Kk]|\d{7,8}[Kk]|\d{8,9}",
+        RUT_CONTEXT,
+        |raw, c| {
+            if !checksum::cl_rut(c) {
+                return None;
+            }
+            // Sin guion, un número de 8 o 9 dígitos pasa por azar 1 de cada 11
+            // veces: en ese caso se pide contexto.
+            let formatted = raw.contains('-');
+            Some(Check {
+                checksum: true,
+                formatted,
+                needs_context: !formatted,
+            })
+        },
+    )]
+}

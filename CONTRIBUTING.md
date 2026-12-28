@@ -12,7 +12,7 @@ Crea tu rama desde `develop` (`feature/pais-ec`, `fix/ruc-prefijo`…) y abre el
 
 ## Agregar un país
 
-1. Agrega el país y sus documentos en `crates/latam-pii/src/kind.rs` (`Country`, `IdKind`, códigos y nombres).
+1. Agrega el país y sus documentos en `crates/latam-pii/src/kind.rs` (`Country`, `Country::ALL`, `IdKind`, códigos y nombres) y súmalo a la prueba `all_incluye_cada_pais_y_sus_tipos`.
 2. Escribe el algoritmo del dígito verificador en `crates/latam-pii/src/checksum.rs`, con un comentario que cite la fuente.
 3. Crea `crates/latam-pii/src/countries/<codigo>.rs` con sus reconocedores: patrón, palabras de contexto (en minúsculas y sin tildes) y validación. Si el documento no tiene dígito verificador, marca `needs_context: true`.
 4. Regístralo en `crates/latam-pii/src/countries/mod.rs`.

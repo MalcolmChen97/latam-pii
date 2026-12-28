@@ -8,6 +8,7 @@ use crate::kind::{Country, IdKind};
 
 mod ar;
 mod br;
+mod cl;
 mod co;
 mod mx;
 mod pe;
@@ -54,6 +55,7 @@ pub(crate) fn recognizers_for(country: Country) -> Vec<Recognizer> {
     match country {
         Country::AR => ar::recognizers(),
         Country::BR => br::recognizers(),
+        Country::CL => cl::recognizers(),
         Country::CO => co::recognizers(),
         Country::MX => mx::recognizers(),
         Country::PE => pe::recognizers(),
