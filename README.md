@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión en desarrollo. Por ahora cubre **Perú**, **Brasil** y **México**; los demás países se agregan uno por uno. Todavía no está publicada en crates.io.
+> **Estado:** primera versión en desarrollo. Por ahora cubre **Perú**, **Brasil**, **México** y **Colombia**; los demás países se agregan uno por uno. Todavía no está publicada en crates.io.
 
 ## Por qué
 
@@ -28,7 +28,10 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `MX_CURP` | CURP de México | Fecha, sexo, entidad y dígito verificador. Se detecta sin contexto. |
 | `MX_RFC` | RFC de México con homoclave (personas y empresas) | Fecha y dígito verificador. Si el verificador no cuadra (pasa con RFC antiguos), igual se oculta, con menos confianza. |
 
-Próximos países, en este orden: Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI) y Chile (RUT).
+| `CO_NIT` | NIT de Colombia | Dígito de verificación de la DIAN. Con guion se detecta sin contexto; sin guion necesita «NIT» cerca. |
+| `CO_CC` | Cédula de ciudadanía de Colombia | Necesita una palabra clave cerca («cédula», «C.C.»). |
+
+Próximos países, en este orden: Argentina (CUIT/CUIL, DNI) y Chile (RUT).
 
 ## Cómo se usa
 
@@ -126,7 +129,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version in development. It currently covers **Peru**, **Brazil** and **Mexico**; other countries are added one at a time. Not yet published on crates.io.
+> **Status:** first version in development. It currently covers **Peru**, **Brazil**, **Mexico** and **Colombia**; other countries are added one at a time. Not yet published on crates.io.
 
 ### Why
 
@@ -143,6 +146,8 @@ The most used open source PII tools (such as Microsoft Presidio) ship recognizer
 | `BR_CNPJ` | Brazil CNPJ, including the alphanumeric format issued since July 2026 | Two check digits. Unformatted alphanumeric values require context. |
 | `MX_CURP` | Mexico CURP | Date, sex, state and check digit. Detected without context. |
 | `MX_RFC` | Mexico RFC with homoclave | Date and check digit; a wrong check digit (seen in old RFCs) lowers confidence but is still redacted. |
+| `CO_NIT` | Colombia NIT | DIAN check digit. With a dash it needs no context; without one it needs "NIT" nearby. |
+| `CO_CC` | Colombia citizen ID (cédula) | Requires a nearby keyword. |
 
 ### Usage
 

@@ -11,6 +11,7 @@ import random
 from pathlib import Path
 
 from stdnum.br import cnpj, cpf
+from stdnum.co import nit
 from stdnum.mx import curp, rfc
 from stdnum.pe import cui, ruc
 
@@ -129,6 +130,17 @@ def mx_rfc():
     write("mx_rfc.csv", rows)
 
 
+def co_nit():
+    rows = []
+    for _ in range(500):
+        body = digits(rng.choice([8, 9, 10]))
+        good = body + nit.calc_check_digit(body)
+        rows.append((good, nit.is_valid(good)))
+        n = digits(len(good))
+        rows.append((n, nit.is_valid(n)))
+    write("co_nit.csv", rows)
+
+
 if __name__ == "__main__":
     pe_ruc()
     pe_dni()
@@ -136,3 +148,4 @@ if __name__ == "__main__":
     br_cnpj()
     mx_curp()
     mx_rfc()
+    co_nit()

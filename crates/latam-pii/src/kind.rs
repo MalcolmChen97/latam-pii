@@ -10,6 +10,8 @@ use std::fmt;
 pub enum Country {
     /// Brasil / Brazil
     BR,
+    /// Colombia
+    CO,
     /// México / Mexico
     MX,
     /// Perú / Peru
@@ -19,12 +21,13 @@ pub enum Country {
 impl Country {
     /// Todos los países soportados, en orden de prioridad por defecto.
     /// All supported countries, in default priority order.
-    pub const ALL: &'static [Country] = &[Country::PE, Country::MX, Country::BR];
+    pub const ALL: &'static [Country] = &[Country::PE, Country::MX, Country::CO, Country::BR];
 
     /// Código ISO 3166-1 alfa-2. / ISO 3166-1 alpha-2 code.
     pub fn code(self) -> &'static str {
         match self {
             Country::BR => "BR",
+            Country::CO => "CO",
             Country::MX => "MX",
             Country::PE => "PE",
         }
@@ -42,6 +45,7 @@ impl Country {
     pub fn kinds(self) -> &'static [IdKind] {
         match self {
             Country::BR => &[IdKind::BrCnpj, IdKind::BrCpf],
+            Country::CO => &[IdKind::CoNit, IdKind::CoCc],
             Country::MX => &[IdKind::MxCurp, IdKind::MxRfc],
             Country::PE => &[IdKind::PeRuc, IdKind::PeDni, IdKind::PeCe],
         }
@@ -65,6 +69,12 @@ pub enum IdKind {
     /// Brasil: CNPJ (14 caracteres, numérico o alfanumérico).
     #[cfg_attr(feature = "serde", serde(rename = "BR_CNPJ"))]
     BrCnpj,
+    /// Colombia: NIT con dígito de verificación de la DIAN.
+    #[cfg_attr(feature = "serde", serde(rename = "CO_NIT"))]
+    CoNit,
+    /// Colombia: cédula de ciudadanía (sin dígito verificador). Requiere contexto.
+    #[cfg_attr(feature = "serde", serde(rename = "CO_CC"))]
+    CoCc,
     /// México: CURP (18 caracteres con dígito verificador).
     #[cfg_attr(feature = "serde", serde(rename = "MX_CURP"))]
     MxCurp,
@@ -88,6 +98,8 @@ impl IdKind {
         match self {
             IdKind::BrCpf => "BR_CPF",
             IdKind::BrCnpj => "BR_CNPJ",
+            IdKind::CoNit => "CO_NIT",
+            IdKind::CoCc => "CO_CC",
             IdKind::MxCurp => "MX_CURP",
             IdKind::MxRfc => "MX_RFC",
             IdKind::PeDni => "PE_DNI",
@@ -100,6 +112,7 @@ impl IdKind {
     pub fn country(self) -> Country {
         match self {
             IdKind::BrCpf | IdKind::BrCnpj => Country::BR,
+            IdKind::CoNit | IdKind::CoCc => Country::CO,
             IdKind::MxCurp | IdKind::MxRfc => Country::MX,
             IdKind::PeDni | IdKind::PeRuc | IdKind::PeCe => Country::PE,
         }
@@ -110,6 +123,8 @@ impl IdKind {
         match self {
             IdKind::BrCpf => "CPF (Brasil)",
             IdKind::BrCnpj => "CNPJ (Brasil)",
+            IdKind::CoNit => "NIT (Colombia)",
+            IdKind::CoCc => "Cédula de ciudadanía (Colombia)",
             IdKind::MxCurp => "CURP (México)",
             IdKind::MxRfc => "RFC (México)",
             IdKind::PeDni => "DNI (Perú)",

@@ -149,3 +149,22 @@ pub fn valid_yymmdd(s: &str, century: u32) -> bool {
     };
     (1..=max).contains(&day)
 }
+
+/// NIT de Colombia: cuerpo más dígito de verificación de la DIAN.
+pub fn co_nit(n: &str) -> bool {
+    if n.len() < 2 || n.len() > 16 {
+        return false;
+    }
+    let (body, dv) = n.split_at(n.len() - 1);
+    let Some(d) = digits(body) else { return false };
+    let weights = [3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71];
+    let s: u32 = d
+        .iter()
+        .rev()
+        .zip(weights.iter())
+        .map(|(v, w)| v * w)
+        .sum::<u32>()
+        % 11;
+    let expected = if s > 1 { 11 - s } else { s };
+    dv.chars().next().and_then(|c| c.to_digit(10)) == Some(expected)
+}
