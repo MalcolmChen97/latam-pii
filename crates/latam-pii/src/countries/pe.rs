@@ -27,10 +27,11 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![
         Recognizer::new(
             IdKind::PeRuc,
-            r"(?:10|15|17|20)(?:[0-9]{9}| ?[0-9]{4} [0-9]{4} [0-9]| [0-9]{8} [0-9])",
+            r"(?:10|15|17|20)(?:[0-9]{9}|-?[0-9]{8}-[0-9]| ?[0-9]{4} [0-9]{4} [0-9]| [0-9]{8} [0-9])",
             RUC_CONTEXT,
             |raw, c| {
-                // Con espacios (como se dicta o se escribe en un chat) se pide contexto.
+                // Acepta guiones (20-12345678-6). Con espacios, como se dicta o se
+                // escribe en un chat, se pide contexto.
                 checksum::pe_ruc(c).then_some(Check {
                     checksum: true,
                     formatted: false,
