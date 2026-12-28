@@ -2,6 +2,8 @@
 
 ## [Sin publicar]
 
+## [0.1.0] - 2026-12-28
+
 ### Agregado
 - Núcleo de detección con validación de dígito verificador, palabras de contexto y confianza.
 - Ocultar con marcadores reversibles (`[PE_DNI_1]`), etiqueta o máscara, y restaurar la respuesta del modelo.
