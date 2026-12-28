@@ -1,0 +1,19 @@
+[package]
+name = "latam-pii"
+description = "Detect and redact Latin American ID numbers (DNI, RUC, CUIT, RUT, CPF, CNPJ, CURP, RFC, NIT) before sending text to an AI model."
+keywords = ["pii", "redaction", "privacy", "latam", "llm"]
+categories = ["text-processing", "parsing"]
+readme = "../../README.md"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+regex = { workspace = true }
+serde = { workspace = true, optional = true }
