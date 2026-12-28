@@ -84,6 +84,26 @@ fn con_espacios_y_sin_contexto_no_se_detecta() {
 }
 
 #[test]
+fn palabras_genericas_sirven_de_contexto() {
+    let d = Detector::builder()
+        .countries([latam_pii::Country::PE])
+        .build();
+    for t in [
+        "Nro. de documento: 12345678",
+        "Mi documento es 12345678",
+        "N° doc 12345678",
+        "número de identificación 12345678",
+        "documento de identidad 12345678",
+    ] {
+        let f = d.detect(t);
+        assert_eq!(f.len(), 1, "{t}: {f:?}");
+        assert_eq!(f[0].kind, IdKind::PeDni, "{t}");
+    }
+    // «doc» solo cuenta como palabra completa.
+    assert!(d.detect("docker run 12345678").is_empty());
+}
+
+#[test]
 fn texto_que_ya_trae_un_marcador_no_se_confunde_al_restaurar() {
     let original = "El cliente escribió [PE_DNI_1] en el formulario y su DNI es 12345678.";
     let r = Detector::new().redact(original);
