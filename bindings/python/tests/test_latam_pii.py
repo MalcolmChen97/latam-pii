@@ -63,3 +63,11 @@ def test_ejemplos_de_la_documentacion():
     import doctest
 
     assert doctest.testmod(latam_pii).failed == 0
+
+
+def test_validar_un_numero():
+    assert latam_pii.is_valid("PE_RUC", "20123456786")
+    assert not latam_pii.is_valid("pe_ruc", "20123456787")
+    assert latam_pii.is_valid("BR_CPF", "123.456.789-09")
+    with pytest.raises(ValueError, match="tipo no soportado"):
+        latam_pii.is_valid("XX", "1")

@@ -216,6 +216,14 @@ impl PyDetector {
     }
 }
 
+/// Comprueba si `value` es un número válido del tipo `kind` (por ejemplo "PE_RUC").
+#[pyfunction]
+fn is_valid(kind: &str, value: &str) -> PyResult<bool> {
+    let kind = core::IdKind::from_code(kind)
+        .ok_or_else(|| PyValueError::new_err(format!("tipo no soportado: {kind}")))?;
+    Ok(core::is_valid(kind, value))
+}
+
 /// Códigos de todos los países soportados.
 #[pyfunction]
 fn countries() -> Vec<String> {
@@ -232,6 +240,7 @@ fn _latam_pii(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_class::<PyRedaction>()?;
     m.add_class::<PyVault>()?;
     m.add_function(wrap_pyfunction!(countries, m)?)?;
+    m.add_function(wrap_pyfunction!(is_valid, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }

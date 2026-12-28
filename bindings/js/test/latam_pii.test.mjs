@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { Detector, Vault, countries } = require("../pkg-node/latam_pii.js");
+const { Detector, Vault, countries, isValid } = require("../pkg-node/latam_pii.js");
 
 test("oculta y restaura", () => {
   const original = "Cliente con DNI 12345678, RUC 20123456786.";
@@ -56,4 +56,11 @@ test("errores claros", () => {
 
 test("países", () => {
   assert.deepEqual(new Set(countries()), new Set(["PE", "MX", "CO", "AR", "CL", "EC", "VE", "BR"]));
+});
+
+test("validar un número", () => {
+  assert.equal(isValid("PE_RUC", "20123456786"), true);
+  assert.equal(isValid("pe_ruc", "20123456787"), false);
+  assert.equal(isValid("BR_CPF", "123.456.789-09"), true);
+  assert.throws(() => isValid("XX", "1"), /tipo no soportado/);
 });
