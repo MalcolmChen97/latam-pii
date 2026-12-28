@@ -13,7 +13,7 @@ Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 
 ## Por qué
 
-Las herramientas abiertas más usadas para ocultar datos personales (como Microsoft Presidio) traen reconocedores para EE. UU., Europa y Asia, pero no para los documentos de Perú, México, Chile, Colombia, Argentina o Brasil. Esta librería llena ese hueco con reglas públicas y dígitos verificadores, sin modelos pesados, en un núcleo rápido que luego se podrá usar desde Python y JavaScript.
+Las herramientas abiertas más usadas para ocultar datos personales (como Microsoft Presidio) traen reconocedores para EE. UU., Europa y Asia, pero no para los documentos de Perú, México, Chile, Colombia, Argentina o Brasil. Esta librería llena ese hueco con reglas públicas y dígitos verificadores, sin modelos pesados, en un núcleo rápido que se usa desde Rust, Python, JavaScript o la consola.
 
 ## Documentos soportados
 
@@ -24,16 +24,12 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `PE_CE` | Carné de extranjería de Perú | Necesita una palabra clave cerca («carné de extranjería», «CPP», «PTP»…). |
 | `BR_CPF` | CPF de Brasil | Dos dígitos verificadores. Se detecta sin contexto. |
 | `BR_CNPJ` | CNPJ de Brasil, también el alfanumérico que se emite desde julio de 2026 | Dos dígitos verificadores. El alfanumérico sin puntos ni barra necesita contexto («CNPJ»). |
-
 | `MX_CURP` | CURP de México | Fecha, sexo, entidad y dígito verificador. Se detecta sin contexto. |
 | `MX_RFC` | RFC de México con homoclave (personas y empresas) | Fecha y dígito verificador. Si el verificador no cuadra (pasa con RFC antiguos), igual se oculta, con menos confianza. |
-
 | `CO_NIT` | NIT de Colombia | Dígito de verificación de la DIAN. Con guion se detecta sin contexto; sin guion necesita «NIT» cerca. |
 | `CO_CC` | Cédula de ciudadanía de Colombia | Necesita una palabra clave cerca («cédula», «C.C.»). |
-
 | `AR_CUIT` | CUIT / CUIL de Argentina | Dígito verificador. Se detecta sin contexto. |
 | `AR_DNI` | DNI de Argentina | Necesita una palabra clave cerca («DNI»). |
-
 | `CL_RUT` | RUT / RUN de Chile | Dígito verificador (0-9 o K). Con guion se detecta sin contexto; sin guion necesita «RUT» o «RUN» cerca. |
 | `EC_CI` | Cédula de identidad de Ecuador | Provincia, tercer dígito y verificador. Sin guion necesita «cédula» o «C.I.» cerca. |
 | `EC_RUC` | RUC de Ecuador (persona natural, sociedad o entidad pública) | Verificador según el tipo. Se detecta sin contexto. |
@@ -175,7 +171,7 @@ To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 
 ### Why
 
-The most used open source PII tools (such as Microsoft Presidio) ship recognizers for the US, Europe and Asia, but none for the IDs of Peru, Mexico, Chile, Colombia, Argentina or Brazil. This library fills that gap with public rules and check digits, without heavy models, in a fast core meant to be used from Python and JavaScript later.
+The most used open source PII tools (such as Microsoft Presidio) ship recognizers for the US, Europe and Asia, but none for the IDs of Peru, Mexico, Chile, Colombia, Argentina or Brazil. This library fills that gap with public rules and check digits, without heavy models, in a fast core usable from Rust, Python, JavaScript or the command line.
 
 ### Supported documents
 
