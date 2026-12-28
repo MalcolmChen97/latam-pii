@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión en desarrollo. Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador** y **Venezuela**. Todavía no está publicada en crates.io.
+> **Estado:** primera versión (0.1.0). Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador** y **Venezuela**.
 
 ## Por qué
 
@@ -44,9 +44,8 @@ Un mismo número puede ser válido en dos países (por ejemplo, `20123456786` es
 
 ### Desde Rust
 
-```toml
-[dependencies]
-latam-pii = { git = "https://github.com/roimerbautista/latam-pii" }
+```bash
+cargo add latam-pii
 ```
 
 ```rust
@@ -127,7 +126,7 @@ En JavaScript las posiciones están en unidades UTF-16. Cómo compilarlo, en [bi
 ### Desde la consola
 
 ```bash
-cargo install --git https://github.com/roimerbautista/latam-pii latam-pii-cli
+cargo install latam-pii-cli
 
 latam-pii detect archivo.txt
 latam-pii redact archivo.txt --vault-out vault.json > oculto.txt
@@ -199,7 +198,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version in development. It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador** and **Venezuela**. Not yet published on crates.io.
+> **Status:** first version (0.1.0). It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador** and **Venezuela**.
 
 ### Why
 
@@ -230,6 +229,10 @@ The same number can be valid in two countries (`20123456786` is both a Peruvian 
 
 ### Usage
 
+```bash
+cargo add latam-pii
+```
+
 ```rust
 use latam_pii::Detector;
 
@@ -243,7 +246,7 @@ JavaScript: build the WebAssembly package with `wasm-pack` in `bindings/js` (see
 
 Python: build it with `maturin develop` in `bindings/python` (see [its README](bindings/python/README.md)); offsets are character based. `latam_pii.presidio.LatamPiiRecognizer` plugs these documents into a Microsoft Presidio analyzer.
 
-Command line: `cargo install --git https://github.com/roimerbautista/latam-pii latam-pii-cli`, then `latam-pii --help`.
+Command line: `cargo install latam-pii-cli`, then `latam-pii --help`.
 
 The `vault` holds the original values, so it contains personal data: keep it wherever you would keep the original text and never send it to the model.
 
