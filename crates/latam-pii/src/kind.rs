@@ -135,6 +135,16 @@ impl IdKind {
         }
     }
 
+    /// Lee un código como `PE_RUC`, sin distinguir mayúsculas.
+    /// Parses a code such as `PE_RUC`, case-insensitive.
+    pub fn from_code(code: &str) -> Option<IdKind> {
+        Country::ALL
+            .iter()
+            .flat_map(|c| c.kinds())
+            .copied()
+            .find(|k| k.code().eq_ignore_ascii_case(code.trim()))
+    }
+
     /// País del documento. / Country of the document.
     pub fn country(self) -> Country {
         match self {
@@ -189,5 +199,7 @@ mod tests {
             }
         }
         assert_eq!(Country::ALL.len(), 6);
+        assert_eq!(IdKind::from_code("pe_ruc"), Some(IdKind::PeRuc));
+        assert_eq!(IdKind::from_code("XX_YY"), None);
     }
 }

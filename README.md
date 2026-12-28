@@ -85,6 +85,25 @@ let mascara = d.redact_with("RUC 20123456786", Style::Mask).text;
 
 El `vault` guarda los valores originales: contiene datos personales, así que guárdalo solo donde guardarías el texto original, y no lo envíes al modelo.
 
+### Desde Python
+
+```bash
+pip install maturin
+git clone https://github.com/roimerbautista/latam-pii
+cd latam-pii/bindings/python
+maturin develop   # dentro de un entorno virtual
+```
+
+```python
+import latam_pii
+
+r = latam_pii.Detector(countries=["PE"]).redact("Mi DNI es 12345678")
+print(r.text)                                  # Mi DNI es [PE_DNI_1]
+print(r.vault.restore("DNI [PE_DNI_1] listo"))  # DNI 12345678 listo
+```
+
+En Python las posiciones (`start`, `end`) están en caracteres. Más en [bindings/python](bindings/python/README.md).
+
 ### Desde la consola
 
 ```bash
@@ -171,6 +190,8 @@ let r = detector.redact("Cliente con DNI 12345678, RUC 20123456786.");
 assert_eq!(r.text, "Cliente con DNI [PE_DNI_1], RUC [PE_RUC_1].");
 assert_eq!(r.vault.restore("RUC [PE_RUC_1]"), "RUC 20123456786");
 ```
+
+Python: build it with `maturin develop` in `bindings/python` (see [its README](bindings/python/README.md)); offsets are character based.
 
 Command line: `cargo install --git https://github.com/roimerbautista/latam-pii latam-pii-cli`, then `latam-pii --help`.
 
