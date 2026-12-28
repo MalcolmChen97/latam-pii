@@ -2,18 +2,162 @@
 
 **Español** · [English](#english)
 
-Librería en Rust que detecta y oculta documentos de identidad latinoamericanos (DNI, RUC, CUIT, RUT, CPF, CNPJ, CURP, RFC, NIT y otros) en un texto antes de enviarlo a un modelo de IA. Valida cada número con su dígito verificador, sin modelos pesados.
+Librería en Rust que detecta y oculta documentos de identidad latinoamericanos en un texto **antes de enviarlo a un modelo de IA**, y que después restaura los valores en la respuesta del modelo.
 
-> Estado: en desarrollo. Todavía no hay versión publicada.
+```text
+Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
+Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
+```
 
-Licencia: [Apache-2.0](LICENSE).
+> **Estado:** primera versión en desarrollo. Por ahora cubre **Perú**; los demás países se agregan uno por uno. Todavía no está publicada en crates.io.
+
+## Por qué
+
+Las herramientas abiertas más usadas para ocultar datos personales (como Microsoft Presidio) traen reconocedores para EE. UU., Europa y Asia, pero no para los documentos de Perú, México, Chile, Colombia, Argentina o Brasil. Esta librería llena ese hueco con reglas públicas y dígitos verificadores, sin modelos pesados, en un núcleo rápido que luego se podrá usar desde Python y JavaScript.
+
+## Documentos soportados
+
+| Código | Documento | Cómo se valida |
+|---|---|---|
+| `PE_RUC` | RUC de Perú (prefijos 10, 15, 17 y 20) | Dígito verificador. Se detecta sin contexto. |
+| `PE_DNI` | DNI de Perú (8 dígitos, con o sin carácter verificador) | Necesita una palabra clave cerca («DNI», «documento de identidad»…). Si trae el carácter verificador (`12345678-1` o `12345678-E`), también se comprueba. |
+| `PE_CE` | Carné de extranjería de Perú | Necesita una palabra clave cerca («carné de extranjería», «CPP», «PTP»…). |
+
+Próximos países, en este orden: Brasil (CPF, CNPJ), México (CURP, RFC), Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI) y Chile (RUT).
+
+## Cómo se usa
+
+### Desde Rust
+
+```toml
+[dependencies]
+latam-pii = { git = "https://github.com/roimerbautista/latam-pii" }
+```
+
+```rust
+use latam_pii::Detector;
+
+let detector = Detector::new();
+let r = detector.redact("Cliente con DNI 12345678, RUC 20123456786.");
+assert_eq!(r.text, "Cliente con DNI [PE_DNI_1], RUC [PE_RUC_1].");
+
+// Envías r.text al modelo. Con su respuesta, restauras los valores:
+let respuesta = "Registré el RUC [PE_RUC_1].";
+assert_eq!(r.vault.restore(respuesta), "Registré el RUC 20123456786.");
+```
+
+Otras opciones:
+
+```rust
+use latam_pii::{Country, Detector, IdKind, Style};
+
+// Solo ciertos países o documentos, y una confianza mínima.
+let d = Detector::builder()
+    .countries([Country::PE])
+    .kinds([IdKind::PeRuc, IdKind::PeDni])
+    .min_confidence(0.6)
+    .build();
+
+// Solo detectar, con posiciones y confianza.
+for f in d.detect("RUC 20123456786") {
+    println!("{} {} {:.2}", f.kind, f.text, f.confidence);
+}
+
+// Otros estilos (no reversibles): [PE_RUC] o ***********
+let etiqueta = d.redact_with("RUC 20123456786", Style::Label).text;
+let mascara = d.redact_with("RUC 20123456786", Style::Mask).text;
+```
+
+El `vault` guarda los valores originales: contiene datos personales, así que guárdalo solo donde guardarías el texto original, y no lo envíes al modelo.
+
+### Desde la consola
+
+```bash
+cargo install --git https://github.com/roimerbautista/latam-pii latam-pii-cli
+
+latam-pii detect archivo.txt
+latam-pii redact archivo.txt --vault-out vault.json > oculto.txt
+latam-pii restore respuesta.txt --vault vault.json
+latam-pii kinds
+latam-pii --help
+```
+
+También lee de la entrada estándar: `echo "DNI 12345678" | latam-pii redact`.
+
+### Probarlo desde el código fuente
+
+```bash
+git clone https://github.com/roimerbautista/latam-pii
+cd latam-pii
+cargo test --workspace
+cargo run -p latam-pii-cli -- redact <<< "Mi DNI es 12345678"
+```
+
+## Cómo decide
+
+1. Cada documento tiene un patrón (por ejemplo, 11 dígitos que empiezan en 10, 15, 17 o 20 para el RUC).
+2. Si el documento tiene dígito verificador, se comprueba. Los algoritmos se contrastan con [python-stdnum](https://github.com/arthurdejong/python-stdnum), una implementación independiente (ver `scripts/gen_fixtures.py`).
+3. Si no lo tiene (como el DNI de 8 dígitos), solo se acepta con una palabra clave cerca, para no confundirlo con un pedido, un monto o un teléfono.
+4. La confianza parte en 0,5 y sube con el dígito verificador (+0,3), el contexto (+0,15) y el formato oficial (+0,05). Si dos hallazgos se cruzan, gana el de mayor confianza.
+
+Límites conocidos: un número mal escrito o partido en varias líneas puede pasar sin detectarse, y un número cualquiera puede coincidir por azar con un dígito verificador válido. Revisa los resultados si los usas para algo crítico.
+
+## Contribuir
+
+Cada país nuevo es una contribución pequeña y clara. Lee [CONTRIBUTING.md](CONTRIBUTING.md) para ver cómo agregar uno. Todos los números de ejemplos y pruebas deben ser inventados: nunca uses documentos de personas o empresas reales.
+
+## Licencia
+
+[Apache-2.0](LICENSE).
 
 ---
 
 ## English
 
-Rust library that detects and redacts Latin American ID numbers (DNI, RUC, CUIT, RUT, CPF, CNPJ, CURP, RFC, NIT and more) in text before it is sent to an AI model. Each number is validated with its check digit, with no heavy models.
+Rust library that detects and redacts Latin American ID numbers in text **before it is sent to an AI model**, and restores the original values in the model's answer.
 
-> Status: in development. No release has been published yet.
+```text
+Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
+To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
+```
 
-License: [Apache-2.0](LICENSE).
+> **Status:** first version in development. It currently covers **Peru**; other countries are added one at a time. Not yet published on crates.io.
+
+### Why
+
+The most used open source PII tools (such as Microsoft Presidio) ship recognizers for the US, Europe and Asia, but none for the IDs of Peru, Mexico, Chile, Colombia, Argentina or Brazil. This library fills that gap with public rules and check digits, without heavy models, in a fast core meant to be used from Python and JavaScript later.
+
+### Supported documents
+
+| Code | Document | Validation |
+|---|---|---|
+| `PE_RUC` | Peru RUC (tax ID, prefixes 10, 15, 17, 20) | Check digit. Detected without context. |
+| `PE_DNI` | Peru DNI (national ID, 8 digits, optional check character) | Requires a nearby keyword ("DNI", "documento de identidad"…). The check character is verified when present. |
+| `PE_CE` | Peru foreigner ID card (carné de extranjería) | Requires a nearby keyword. |
+
+### Usage
+
+```rust
+use latam_pii::Detector;
+
+let detector = Detector::new();
+let r = detector.redact("Cliente con DNI 12345678, RUC 20123456786.");
+assert_eq!(r.text, "Cliente con DNI [PE_DNI_1], RUC [PE_RUC_1].");
+assert_eq!(r.vault.restore("RUC [PE_RUC_1]"), "RUC 20123456786");
+```
+
+Command line: `cargo install --git https://github.com/roimerbautista/latam-pii latam-pii-cli`, then `latam-pii --help`.
+
+The `vault` holds the original values, so it contains personal data: keep it wherever you would keep the original text and never send it to the model.
+
+### How it decides
+
+Each document has a pattern; check digits are verified when the document has one (cross-checked against python-stdnum); documents without a check digit are only accepted next to a keyword. Confidence starts at 0.5 and rises with a valid check digit (+0.3), context (+0.15) and official formatting (+0.05). Overlapping matches keep the most confident one.
+
+### Contributing
+
+Each new country is a small, self-contained contribution: see [CONTRIBUTING.md](CONTRIBUTING.md). All numbers in examples and tests must be made up; never use real people's or companies' documents.
+
+### License
+
+[Apache-2.0](LICENSE).

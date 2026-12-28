@@ -1,0 +1,96 @@
+//! Países y tipos de documento soportados.
+//! Supported countries and document kinds.
+
+use std::fmt;
+
+/// País de origen de un documento. / Country that issues a document.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[non_exhaustive]
+pub enum Country {
+    /// Perú / Peru
+    PE,
+}
+
+impl Country {
+    /// Todos los países soportados, en orden de prioridad por defecto.
+    /// All supported countries, in default priority order.
+    pub const ALL: &'static [Country] = &[Country::PE];
+
+    /// Código ISO 3166-1 alfa-2. / ISO 3166-1 alpha-2 code.
+    pub fn code(self) -> &'static str {
+        match self {
+            Country::PE => "PE",
+        }
+    }
+
+    /// Lee un código de país sin distinguir mayúsculas. / Parses a country code, case-insensitive.
+    pub fn from_code(code: &str) -> Option<Country> {
+        Country::ALL
+            .iter()
+            .copied()
+            .find(|c| c.code().eq_ignore_ascii_case(code.trim()))
+    }
+
+    /// Tipos de documento de este país. / Document kinds of this country.
+    pub fn kinds(self) -> &'static [IdKind] {
+        match self {
+            Country::PE => &[IdKind::PeRuc, IdKind::PeDni, IdKind::PeCe],
+        }
+    }
+}
+
+impl fmt::Display for Country {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.code())
+    }
+}
+
+/// Tipo de documento detectado. / Detected document kind.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[non_exhaustive]
+pub enum IdKind {
+    /// Perú: DNI (8 dígitos, con o sin carácter verificador). Requiere contexto.
+    #[cfg_attr(feature = "serde", serde(rename = "PE_DNI"))]
+    PeDni,
+    /// Perú: RUC (11 dígitos con dígito verificador).
+    #[cfg_attr(feature = "serde", serde(rename = "PE_RUC"))]
+    PeRuc,
+    /// Perú: carné de extranjería. Requiere contexto.
+    #[cfg_attr(feature = "serde", serde(rename = "PE_CE"))]
+    PeCe,
+}
+
+impl IdKind {
+    /// Código estable, por ejemplo `PE_RUC`. / Stable code, e.g. `PE_RUC`.
+    pub fn code(self) -> &'static str {
+        match self {
+            IdKind::PeDni => "PE_DNI",
+            IdKind::PeRuc => "PE_RUC",
+            IdKind::PeCe => "PE_CE",
+        }
+    }
+
+    /// País del documento. / Country of the document.
+    pub fn country(self) -> Country {
+        match self {
+            IdKind::PeDni | IdKind::PeRuc | IdKind::PeCe => Country::PE,
+        }
+    }
+
+    /// Nombre legible en español. / Human readable name in Spanish.
+    pub fn name_es(self) -> &'static str {
+        match self {
+            IdKind::PeDni => "DNI (Perú)",
+            IdKind::PeRuc => "RUC (Perú)",
+            IdKind::PeCe => "Carné de extranjería (Perú)",
+        }
+    }
+}
+
+impl fmt::Display for IdKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.code())
+    }
+}

@@ -1,0 +1,17 @@
+[package]
+name = "latam-pii-cli"
+description = "Command line tool for latam-pii: detect, redact and restore Latin American ID numbers in text files."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "latam-pii"
+path = "src/main.rs"
+
+[dependencies]
+latam-pii = { path = "../latam-pii", version = "0.1.0", features = ["serde"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
