@@ -24,7 +24,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         // El DNI argentino no tiene dígito verificador: exige contexto.
         Recognizer::new(
             IdKind::ArDni,
-            r"[0-9]{1,2}\.[0-9]{3}\.[0-9]{3}|[0-9]{7,8}",
+            r"[0-9]{1,2}[. ][0-9]{3}[. ][0-9]{3}|[0-9]{7,8}",
             DNI_CONTEXT,
             |raw, _| {
                 Some(Check {
