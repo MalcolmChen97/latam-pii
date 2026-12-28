@@ -14,15 +14,17 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
             r"(?:[0-9]{1,3}[. ]?)?[0-9]{3}[. ]?[0-9]{3}\s?-\s?[0-9]|[0-9]{8,10}",
             NIT_CONTEXT,
             |raw, c| {
-                if !checksum::co_nit(c) {
-                    return None;
-                }
+                let ok = checksum::co_nit(c);
                 let formatted = raw.contains('-') && !raw.contains(' ');
-                Some(Check {
-                    checksum: true,
-                    formatted,
-                    needs_context: !formatted,
-                })
+                Some(
+                    Check {
+                        checksum: true,
+                        formatted,
+                        needs_context: !formatted,
+                        own_context: false,
+                    }
+                    .or_typo(ok),
+                )
             },
         ),
         // La cédula no tiene dígito verificador: exige contexto.
@@ -35,6 +37,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                     checksum: false,
                     formatted: raw.contains('.'),
                     needs_context: true,
+                    own_context: false,
                 })
             },
         ),

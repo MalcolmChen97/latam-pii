@@ -47,15 +47,21 @@ fn cpf_con_y_sin_formato() {
 }
 
 #[test]
-fn cpf_con_digitos_incorrectos_no_se_detecta() {
-    assert!(kinds("CPF 123.456.789-00").is_empty());
+fn cpf_con_digitos_incorrectos_solo_con_su_palabra_clave() {
+    let f = Detector::new().detect("CPF 123.456.789-00");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(!f[0].checksum_valid);
+    assert!(kinds("código 123.456.789-00").is_empty());
+    // La palabra clave tiene que ir antes del número.
+    assert!(kinds("123.456.789-00 y el CPF").is_empty());
 }
 
 #[test]
 fn cpf_con_todos_los_digitos_iguales_no_es_valido() {
     // 111.111.111-11 pasa la cuenta, pero la Receita no lo emite.
     assert!(!checksum::br_cpf("11111111111"));
-    assert!(kinds("CPF 111.111.111-11").is_empty());
+    assert!(!latam_pii::is_valid(IdKind::BrCpf, "111.111.111-11"));
+    assert!(kinds("111.111.111-11").is_empty());
 }
 
 // ---------- CNPJ ----------
@@ -96,8 +102,11 @@ fn cnpj_alfanumerico_sin_formato_necesita_contexto() {
 }
 
 #[test]
-fn cnpj_con_digitos_incorrectos_no_se_detecta() {
-    assert!(kinds("CNPJ 12.345.678/0001-96").is_empty());
+fn cnpj_con_digitos_incorrectos_solo_con_su_palabra_clave() {
+    let f = Detector::new().detect("CNPJ 12.345.678/0001-96");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(!f[0].checksum_valid);
+    assert!(kinds("lote 12.345.678/0001-96").is_empty());
 }
 
 // ---------- Ocultar y restaurar ----------

@@ -20,4 +20,4 @@
 - Una palabra clave ya no alcanza a otro número que está más lejos, y las siglas ambiguas solo cuentan en mayúsculas.
 - RUC peruano con guiones (`20-12345678-6`).
 - Un RUT chileno no puede empezar con cero.
-- Un RFC cuyo verificador no cuadra solo se detecta con una palabra clave cerca (evita confundirlo con códigos de lote).
+- Un documento con el dígito verificador mal escrito (RUC, CPF, CNPJ, CUIT, RUT, NIT, cédula y RUC de Ecuador, RIF, CURP y RFC) se oculta si su propia palabra clave va antes del número; sin ella se descarta, como antes.

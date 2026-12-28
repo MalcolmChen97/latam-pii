@@ -1,0 +1,20 @@
+Asunto: Datos para la factura
+
+Hola, el RUC es {{PE_RUC:20689178768}}, a nombre de Inversiones Cumbe. Gracias.
+---
+[17:02] cliente: mi ruc {{PE_RUC:10456789125}} para la boleta
+---
+Oi, meu CPF é {{BR_CPF:895.733.797-09}} e o CNPJ da loja {{BR_CNPJ:66.265.371/4532-49}}.
+---
+FORMULARIO
+CUIT: {{AR_CUIT:23-84012854-8}}
+---
+Mi RUT es {{CL_RUT:8.506.228-5}}.
+---
+NIT {{CO_NIT:900.123.456-9}} de la empresa.
+---
+Por favor, la CURP es {{MX_CURP:OUSP290611MMNXVLE3}}.
+---
+RIF del proveedor: {{VE_RIF:J-03843057-2}}
+---
+RUC de mi negocio: {{EC_RUC:2009215523001}}

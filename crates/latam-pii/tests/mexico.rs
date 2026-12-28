@@ -48,8 +48,11 @@ fn curp_en_minusculas_tambien() {
 }
 
 #[test]
-fn curp_con_digito_incorrecto_no_se_detecta() {
-    assert!(kinds("CURP PEGJ800101HDFRRN04").is_empty());
+fn curp_con_digito_incorrecto_solo_con_su_palabra_clave() {
+    let f = Detector::new().detect("CURP PEGJ800101HDFRRN04");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert!(!f[0].checksum_valid);
+    assert!(kinds("clave PEGJ800101HDFRRN04").is_empty());
 }
 
 #[test]

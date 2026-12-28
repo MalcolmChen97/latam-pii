@@ -32,11 +32,15 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
             |raw, c| {
                 // Acepta guiones (20-12345678-6). Con espacios, como se dicta o se
                 // escribe en un chat, se pide contexto.
-                checksum::pe_ruc(c).then_some(Check {
-                    checksum: true,
-                    formatted: false,
-                    needs_context: raw.contains(' '),
-                })
+                Some(
+                    Check {
+                        checksum: true,
+                        formatted: false,
+                        needs_context: raw.contains(' '),
+                        own_context: false,
+                    }
+                    .or_typo(checksum::pe_ruc(c)),
+                )
             },
         ),
         // El DNI son 8 dígitos; el carné trae además un carácter verificador
@@ -61,6 +65,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                     checksum,
                     formatted: false,
                     needs_context: true,
+                    own_context: false,
                 })
             },
         ),
@@ -80,6 +85,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                 checksum: false,
                 formatted: false,
                 needs_context: true,
+                own_context: false,
             })
         }),
     ]

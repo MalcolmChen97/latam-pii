@@ -24,6 +24,27 @@ pub(crate) struct Check {
     pub formatted: bool,
     /// Solo se acepta si hay una palabra clave cerca.
     pub needs_context: bool,
+    /// La palabra clave tiene que ser una de las propias del documento («RUC»,
+    /// «CPF») y estar antes del número: las genéricas como «documento» no alcanzan.
+    pub own_context: bool,
+}
+
+impl Check {
+    /// Si el dígito verificador no cuadra, el número igual se oculta cuando está
+    /// junto a su propia palabra clave («RUC 20123456785»): un error al tipear
+    /// no deja de ser el documento de alguien. Sin esa palabra se descarta.
+    pub(crate) fn or_typo(self, ok: bool) -> Check {
+        if ok {
+            self
+        } else {
+            Check {
+                checksum: false,
+                formatted: self.formatted,
+                needs_context: true,
+                own_context: true,
+            }
+        }
+    }
 }
 
 /// Palabras que sirven de contexto para cualquier documento: «Nro. de documento:»,

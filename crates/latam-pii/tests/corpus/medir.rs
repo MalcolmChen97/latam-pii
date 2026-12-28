@@ -98,6 +98,7 @@ const CORPUS: &[(&str, &str)] = &[
     ("formularios", include_str!("formularios.txt")),
     ("voz", include_str!("voz.txt")),
     ("ocr", include_str!("ocr.txt")),
+    ("erratas", include_str!("erratas.txt")),
     ("negativos", include_str!("negativos.txt")),
 ];
 

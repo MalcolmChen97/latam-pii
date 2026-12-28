@@ -45,8 +45,14 @@ fn cuit_con_y_sin_guiones() {
 }
 
 #[test]
-fn cuit_con_digito_incorrecto_no_se_detecta() {
-    assert!(kinds("CUIT 27-12345678-1").is_empty());
+fn cuit_con_digito_incorrecto_solo_con_su_palabra_clave() {
+    // Un error al tipear el verificador: se oculta si «CUIT» va antes.
+    let f = Detector::new().detect("CUIT 27-12345678-1");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert_eq!(f[0].kind, IdKind::ArCuit);
+    assert!(!f[0].checksum_valid);
+    assert!(kinds("pedido 27-12345678-1").is_empty());
+    assert!(kinds("documento 27-12345678-1").is_empty());
 }
 
 #[test]
