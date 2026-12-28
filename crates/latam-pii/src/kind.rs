@@ -8,6 +8,8 @@ use std::fmt;
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum Country {
+    /// Argentina
+    AR,
     /// Brasil / Brazil
     BR,
     /// Colombia
@@ -21,11 +23,18 @@ pub enum Country {
 impl Country {
     /// Todos los países soportados, en orden de prioridad por defecto.
     /// All supported countries, in default priority order.
-    pub const ALL: &'static [Country] = &[Country::PE, Country::MX, Country::CO, Country::BR];
+    pub const ALL: &'static [Country] = &[
+        Country::PE,
+        Country::MX,
+        Country::CO,
+        Country::AR,
+        Country::BR,
+    ];
 
     /// Código ISO 3166-1 alfa-2. / ISO 3166-1 alpha-2 code.
     pub fn code(self) -> &'static str {
         match self {
+            Country::AR => "AR",
             Country::BR => "BR",
             Country::CO => "CO",
             Country::MX => "MX",
@@ -44,6 +53,7 @@ impl Country {
     /// Tipos de documento de este país. / Document kinds of this country.
     pub fn kinds(self) -> &'static [IdKind] {
         match self {
+            Country::AR => &[IdKind::ArCuit, IdKind::ArDni],
             Country::BR => &[IdKind::BrCnpj, IdKind::BrCpf],
             Country::CO => &[IdKind::CoNit, IdKind::CoCc],
             Country::MX => &[IdKind::MxCurp, IdKind::MxRfc],
@@ -63,6 +73,12 @@ impl fmt::Display for Country {
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum IdKind {
+    /// Argentina: CUIT / CUIL (11 dígitos con dígito verificador).
+    #[cfg_attr(feature = "serde", serde(rename = "AR_CUIT"))]
+    ArCuit,
+    /// Argentina: DNI (sin dígito verificador). Requiere contexto.
+    #[cfg_attr(feature = "serde", serde(rename = "AR_DNI"))]
+    ArDni,
     /// Brasil: CPF (11 dígitos con dos dígitos verificadores).
     #[cfg_attr(feature = "serde", serde(rename = "BR_CPF"))]
     BrCpf,
@@ -96,6 +112,8 @@ impl IdKind {
     /// Código estable, por ejemplo `PE_RUC`. / Stable code, e.g. `PE_RUC`.
     pub fn code(self) -> &'static str {
         match self {
+            IdKind::ArCuit => "AR_CUIT",
+            IdKind::ArDni => "AR_DNI",
             IdKind::BrCpf => "BR_CPF",
             IdKind::BrCnpj => "BR_CNPJ",
             IdKind::CoNit => "CO_NIT",
@@ -111,6 +129,7 @@ impl IdKind {
     /// País del documento. / Country of the document.
     pub fn country(self) -> Country {
         match self {
+            IdKind::ArCuit | IdKind::ArDni => Country::AR,
             IdKind::BrCpf | IdKind::BrCnpj => Country::BR,
             IdKind::CoNit | IdKind::CoCc => Country::CO,
             IdKind::MxCurp | IdKind::MxRfc => Country::MX,
@@ -121,6 +140,8 @@ impl IdKind {
     /// Nombre legible en español. / Human readable name in Spanish.
     pub fn name_es(self) -> &'static str {
         match self {
+            IdKind::ArCuit => "CUIT/CUIL (Argentina)",
+            IdKind::ArDni => "DNI (Argentina)",
             IdKind::BrCpf => "CPF (Brasil)",
             IdKind::BrCnpj => "CNPJ (Brasil)",
             IdKind::CoNit => "NIT (Colombia)",

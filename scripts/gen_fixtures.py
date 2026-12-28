@@ -10,6 +10,7 @@ conocidas; se usan solo para comparar el algoritmo de dígito verificador.
 import random
 from pathlib import Path
 
+from stdnum.ar import cuit
 from stdnum.br import cnpj, cpf
 from stdnum.co import nit
 from stdnum.mx import curp, rfc
@@ -141,6 +142,18 @@ def co_nit():
     write("co_nit.csv", rows)
 
 
+def ar_cuit():
+    rows = []
+    prefixes = ["20", "23", "24", "27", "30", "33", "34", "50", "51", "55"]
+    for _ in range(500):
+        body = rng.choice(prefixes) + digits(8)
+        good = body + cuit.calc_check_digit(body)
+        rows.append((good, cuit.is_valid(good)))
+        n = rng.choice(prefixes + ["11", "99"]) + digits(9)
+        rows.append((n, cuit.is_valid(n)))
+    write("ar_cuit.csv", rows)
+
+
 if __name__ == "__main__":
     pe_ruc()
     pe_dni()
@@ -149,3 +162,4 @@ if __name__ == "__main__":
     mx_curp()
     mx_rfc()
     co_nit()
+    ar_cuit()
