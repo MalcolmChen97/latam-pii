@@ -53,11 +53,14 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                 }
                 // El SAT no siempre emitió homoclaves con dígito verificador
                 // correcto, así que un dígito incorrecto no descarta el RFC:
-                // solo baja la confianza. Ver python-stdnum (mx.rfc).
+                // baja la confianza y pide una palabra clave cerca, para no
+                // tomar por RFC cualquier código de producto o de lote con
+                // letras y una fecha. Ver python-stdnum (mx.rfc).
+                let ok = checksum::mx_rfc_check(c);
                 Some(Check {
-                    checksum: checksum::mx_rfc_check(c),
+                    checksum: ok,
                     formatted: true,
-                    needs_context: false,
+                    needs_context: !ok,
                 })
             },
         ),
