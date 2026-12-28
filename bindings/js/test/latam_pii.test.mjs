@@ -55,5 +55,5 @@ test("errores claros", () => {
 });
 
 test("países", () => {
-  assert.deepEqual(new Set(countries()), new Set(["PE", "MX", "CO", "AR", "CL", "EC", "BR"]));
+  assert.deepEqual(new Set(countries()), new Set(["PE", "MX", "CO", "AR", "CL", "EC", "VE", "BR"]));
 });

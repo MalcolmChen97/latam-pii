@@ -13,6 +13,7 @@ mod co;
 mod ec;
 mod mx;
 mod pe;
+mod ve;
 
 /// Resultado de validar un candidato.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -61,5 +62,6 @@ pub(crate) fn recognizers_for(country: Country) -> Vec<Recognizer> {
         Country::EC => ec::recognizers(),
         Country::MX => mx::recognizers(),
         Country::PE => pe::recognizers(),
+        Country::VE => ve::recognizers(),
     }
 }
