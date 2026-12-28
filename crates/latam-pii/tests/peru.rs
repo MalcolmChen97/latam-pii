@@ -273,3 +273,19 @@ fn confianza_minima() {
     // RUC con contexto: 0,5 + 0,3 + 0,15 = 0,95.
     assert_eq!(d.detect("RUC 20123456786").len(), 1);
 }
+
+#[test]
+fn dni_seguido_de_guion_y_nombre() {
+    // La parte opcional del carácter verificador no debe comerse la «J» de Juan.
+    let d = Detector::builder().countries([Country::PE]).build();
+    for t in [
+        "DNI 12345678 - Juan",
+        "DNI 12345678-Juan",
+        "DNI 12345678 -Ana",
+    ] {
+        let f = d.detect(t);
+        assert_eq!(f.len(), 1, "{t}");
+        assert_eq!(f[0].kind, IdKind::PeDni, "{t}");
+        assert_eq!(f[0].text, "12345678", "{t}");
+    }
+}

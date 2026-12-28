@@ -71,9 +71,19 @@ impl Detector {
     pub fn detect(&self, input: &str) -> Vec<Finding> {
         let mut candidates: Vec<(Finding, usize)> = Vec::new();
         for (priority, rec) in self.recognizers.iter().enumerate() {
-            for m in rec.pattern.find_iter(input) {
-                if let Some(f) = self.evaluate(rec, input, m.start(), m.end()) {
-                    candidates.push((f, priority));
+            let mut pos = 0;
+            while pos < input.len() {
+                let Some(m) = rec.pattern.find_at(input, pos) else {
+                    break;
+                };
+                match self.evaluate_longest(rec, input, m.start(), m.end()) {
+                    Some(f) => {
+                        pos = f.end;
+                        candidates.push((f, priority));
+                    }
+                    // Si nada sirve desde aquí, se sigue buscando desde el carácter
+                    // siguiente: puede haber otro candidato que empiece dentro.
+                    None => pos = m.start() + next_char_len(input, m.start()),
                 }
             }
         }
@@ -97,6 +107,29 @@ impl Detector {
             }
         }
         taken.into_values().collect()
+    }
+
+    /// Evalúa la coincidencia y, si falla, prueba versiones más cortas que empiecen
+    /// en el mismo lugar. Así una parte opcional al final del patrón (como el
+    /// carácter verificador del DNI) no hace perder el número cuando se come una
+    /// letra que no le corresponde, por ejemplo en `DNI 12345678 - Juan`.
+    fn evaluate_longest(
+        &self,
+        rec: &Recognizer,
+        input: &str,
+        start: usize,
+        mut end: usize,
+    ) -> Option<Finding> {
+        loop {
+            if let Some(f) = self.evaluate(rec, input, start, end) {
+                return Some(f);
+            }
+            let shorter_haystack = &input[..end - prev_char_len(input, end)];
+            match rec.pattern.find_at(shorter_haystack, start) {
+                Some(m) if m.start() == start && m.end() > start && m.end() < end => end = m.end(),
+                _ => return None,
+            }
+        }
     }
 
     fn evaluate(&self, rec: &Recognizer, input: &str, start: usize, end: usize) -> Option<Finding> {
@@ -196,4 +229,12 @@ impl DetectorBuilder {
             min_confidence: self.min_confidence,
         }
     }
+}
+
+fn next_char_len(s: &str, at: usize) -> usize {
+    s[at..].chars().next().map_or(1, char::len_utf8)
+}
+
+fn prev_char_len(s: &str, at: usize) -> usize {
+    s[..at].chars().next_back().map_or(1, char::len_utf8)
 }
