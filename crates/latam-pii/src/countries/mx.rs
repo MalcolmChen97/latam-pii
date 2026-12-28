@@ -17,9 +17,14 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![
         Recognizer::new(
             IdKind::MxCurp,
-            r"(?i)[A-Z]{4}\d{6}[A-Z]{6}[0-9A-Z]\d",
+            r"(?i)[A-Z]{4}[0-9]{6}[A-Z]{6}[0-9A-Z][0-9]",
             CURP_CONTEXT,
             |_, c| {
+                // Con (?i) algunas letras Unicode (como el signo Kelvin) coinciden
+                // con [A-Z]; una CURP real es siempre ASCII.
+                if !c.is_ascii() {
+                    return None;
+                }
                 let century = if c.as_bytes()[16].is_ascii_digit() {
                     1900
                 } else {
@@ -38,7 +43,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         ),
         Recognizer::new(
             IdKind::MxRfc,
-            r"(?i)[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}",
+            r"(?i)[A-ZÑ&]{3,4}[0-9]{6}[A-Z0-9]{3}",
             RFC_CONTEXT,
             |_, c| {
                 let letters = c.chars().take_while(|ch| !ch.is_ascii_digit()).count();

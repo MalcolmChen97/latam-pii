@@ -1,0 +1,126 @@
+//! Casos difíciles: textos sin documentos, caracteres raros y entradas grandes.
+
+use latam_pii::{Detector, Style};
+
+#[test]
+fn texto_comun_sin_documentos_no_da_falsos_positivos() {
+    let d = Detector::new();
+    for t in [
+        "Reunión el 28/12/2026 a las 09:30, sala 3.",
+        "Llámame al +51 976 543 210 o al (01) 234-5678.",
+        "Total: S/ 1.234.567,89 — USD 12,345.67",
+        "Pedido #20261228 enviado; guía 0001-00012345.",
+        "id=550e8400-e29b-41d4-a716-446655440000",
+        "https://ejemplo.com/productos/12345678?ref=abc",
+        "La versión 1.2.3 salió en 2026.",
+        "Coordenadas -12.046374, -77.042793",
+        "Tarjeta de prueba 4111 1111 1111 1111",
+    ] {
+        let found = d.detect(t);
+        assert!(found.is_empty(), "{t}: {found:?}");
+    }
+}
+
+#[test]
+fn texto_que_ya_trae_un_marcador_no_se_confunde_al_restaurar() {
+    let original = "El cliente escribió [PE_DNI_1] en el formulario y su DNI es 12345678.";
+    let r = Detector::new().redact(original);
+    assert_eq!(
+        r.text,
+        "El cliente escribió [PE_DNI_1] en el formulario y su DNI es [PE_DNI_2]."
+    );
+    assert_eq!(r.vault.restore(&r.text), original);
+}
+
+#[test]
+fn caracteres_raros_no_rompen_nada() {
+    let d = Detector::new();
+    let samples = [
+        "",
+        "DNI",
+        "DNI ",
+        "🙂DNI 12345678🙂",
+        "ñ12345678ñ",
+        "DNI\u{00a0}12345678",
+        "DNI\t12345678\r\n",
+        "RUC: 20123456786\u{200b}",
+        "ＤＮＩ　１２３４５６７８",
+        "[[[[]]]]",
+        "CURP PEGJ800101HDFRRN0\u{212a}",
+        "\u{212a}\u{212a}\u{212a}\u{212a}800101HDFRRN03",
+    ];
+    for s in samples {
+        let r = d.redact(s);
+        assert_eq!(r.vault.restore(&r.text), s, "{s:?}");
+        for style in [Style::Label, Style::Mask] {
+            let _ = d.redact_with(s, style);
+        }
+    }
+}
+
+#[test]
+fn ida_y_vuelta_con_textos_aleatorios() {
+    // Generador simple y determinista, sin dependencias.
+    let mut seed: u64 = 20261228;
+    let mut next = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed
+    };
+    let pieces = [
+        "DNI ",
+        "RUC ",
+        "CPF ",
+        "CUIT ",
+        "RUT ",
+        "NIT ",
+        "cédula ",
+        "12345678",
+        "20123456786",
+        "123.456.789-09",
+        "27-12345678-0",
+        "12.345.678-5",
+        "900.123.456-8",
+        "PEGJ800101HDFRRN03",
+        " ",
+        ", ",
+        ".",
+        "-",
+        "/",
+        "ñ",
+        "🙂",
+        "\n",
+        "0",
+        "9",
+        "K",
+        "[PE_DNI_1]",
+        "[",
+    ];
+    let d = Detector::new();
+    for _ in 0..2000 {
+        let len = (next() % 12) as usize;
+        let text: String = (0..len)
+            .map(|_| pieces[(next() % pieces.len() as u64) as usize])
+            .collect();
+        let r = d.redact(&text);
+        assert_eq!(r.vault.restore(&r.text), text, "{text:?}");
+        for f in &r.findings {
+            assert!(text.is_char_boundary(f.start) && text.is_char_boundary(f.end));
+            assert_eq!(&text[f.start..f.end], f.text);
+        }
+    }
+}
+
+#[test]
+fn texto_grande_en_tiempo_razonable() {
+    let linea = "Cliente Ana con DNI 12345678 pagó S/ 120,50 al RUC 20123456786 el 28/12/2026.\n";
+    let texto = linea.repeat(10_000); // unos 800 KB
+    let inicio = std::time::Instant::now();
+    let r = Detector::new().redact(&texto);
+    let tiempo = inicio.elapsed();
+    assert_eq!(r.findings.len(), 20_000);
+    assert_eq!(r.vault.len(), 2);
+    // Límite holgado para que no falle en máquinas lentas de CI en modo debug.
+    assert!(tiempo.as_secs() < 60, "tardó {tiempo:?}");
+}

@@ -110,8 +110,15 @@ impl Detector {
                         .entry(key)
                         .or_insert_with(|| {
                             let n = counters.entry(f.kind).or_insert(0);
-                            *n += 1;
-                            let tag = format!("[{}_{}]", f.kind.code(), n);
+                            // Si el texto ya trae algo como `[PE_DNI_1]`, se salta ese
+                            // número para que restaurar no lo confunda.
+                            let tag = loop {
+                                *n += 1;
+                                let tag = format!("[{}_{}]", f.kind.code(), n);
+                                if !input.contains(&tag) {
+                                    break tag;
+                                }
+                            };
                             vault.entries.push((tag.clone(), f.text.clone()));
                             tag
                         })

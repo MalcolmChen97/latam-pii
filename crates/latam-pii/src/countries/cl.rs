@@ -15,7 +15,7 @@ const RUT_CONTEXT: &[&str] = &[
 pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![Recognizer::new(
         IdKind::ClRut,
-        r"\d{1,2}\.\d{3}\.\d{3}\s?-\s?[0-9Kk]|\d{7,8}-[0-9Kk]|\d{7,8}[Kk]|\d{8,9}",
+        r"[0-9]{1,2}\.[0-9]{3}\.[0-9]{3}\s?-\s?[0-9Kk]|[0-9]{7,8}-[0-9Kk]|[0-9]{7,8}[Kk]|[0-9]{8,9}",
         RUT_CONTEXT,
         |raw, c| {
             if !checksum::cl_rut(c) {

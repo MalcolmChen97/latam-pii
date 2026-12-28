@@ -1,5 +1,7 @@
 //! Detección de documentos en un texto.
 
+use std::collections::BTreeMap;
+
 use crate::countries::{recognizers_for, Recognizer};
 use crate::kind::{Country, IdKind};
 use crate::text;
@@ -82,14 +84,19 @@ impl Detector {
                 .then((b.end - b.start).cmp(&(a.end - a.start)))
                 .then(pa.cmp(pb))
         });
-        let mut chosen: Vec<Finding> = Vec::new();
+        // Intervalos elegidos, por inicio. Como no se solapan entre sí, basta mirar
+        // el último que empieza antes del fin del candidato.
+        let mut taken: BTreeMap<usize, Finding> = BTreeMap::new();
         for (f, _) in candidates {
-            if chosen.iter().all(|c| f.end <= c.start || f.start >= c.end) {
-                chosen.push(f);
+            let overlaps = taken
+                .range(..f.end)
+                .next_back()
+                .is_some_and(|(_, c)| c.end > f.start);
+            if !overlaps {
+                taken.insert(f.start, f);
             }
         }
-        chosen.sort_by_key(|f| f.start);
-        chosen
+        taken.into_values().collect()
     }
 
     fn evaluate(&self, rec: &Recognizer, input: &str, start: usize, end: usize) -> Option<Finding> {

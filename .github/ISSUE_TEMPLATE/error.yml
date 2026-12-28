@@ -1,0 +1,29 @@
+name: Reportar un error
+description: Un documento que no se detecta, o algo que se oculta sin ser un documento.
+labels: ["error"]
+body:
+  - type: textarea
+    id: texto
+    attributes:
+      label: Texto de ejemplo
+      description: Usa números inventados con el mismo formato. Nunca pegues documentos reales.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Qué esperabas y qué pasó
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Versión y lenguaje
+      placeholder: 0.1.0, Rust / Python / JavaScript / consola
+  - type: checkboxes
+    id: datos
+    attributes:
+      label: Datos
+      options:
+        - label: El ejemplo no contiene datos reales de personas ni empresas.
+          required: true

@@ -11,7 +11,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![
         Recognizer::new(
             IdKind::CoNit,
-            r"(?:\d{1,3}\.?)?\d{3}\.?\d{3}\s?-\s?\d|\d{8,10}",
+            r"(?:[0-9]{1,3}\.?)?[0-9]{3}\.?[0-9]{3}\s?-\s?[0-9]|[0-9]{8,10}",
             NIT_CONTEXT,
             |raw, c| {
                 if !checksum::co_nit(c) {
@@ -28,7 +28,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         // La cédula no tiene dígito verificador: exige contexto.
         Recognizer::new(
             IdKind::CoCc,
-            r"\d{1,3}(?:\.\d{3}){1,3}|\d{6,10}",
+            r"[0-9]{1,3}(?:\.[0-9]{3}){1,3}|[0-9]{6,10}",
             CC_CONTEXT,
             |raw, _| {
                 Some(Check {
