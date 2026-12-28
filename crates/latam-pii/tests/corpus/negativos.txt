@@ -33,3 +33,5 @@ Revisa el documento 1234567 del archivo.
 Pago con tarjeta 4111 1111 1111 1111 segun documento adjunto.
 ---
 Llámame al 987 654 321 o al 976 543 210, DNI pendiente.
+---
+Cc: juan, total 80123456 por el pedido de diciembre.

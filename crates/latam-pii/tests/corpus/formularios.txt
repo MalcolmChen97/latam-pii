@@ -55,3 +55,7 @@ PLANILLA
 Nombre: María Pérez
 C.I.: {{VE_CI:V-14.567.890}}
 RIF: {{VE_RIF:P746687759}}
+---
+FICHA
+Nombre: Ignacio Fuentes
+Run: {{CL_RUT:123456785}}
