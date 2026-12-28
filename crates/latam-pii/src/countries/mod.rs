@@ -26,12 +26,22 @@ pub(crate) struct Check {
     pub needs_context: bool,
 }
 
+/// Palabras que sirven de contexto para cualquier documento: «Nro. de documento:»,
+/// «Mi documento es», «N° doc», «identificación». Se suman a las de cada reconocedor.
+const GENERIC_CONTEXT: &[&str] = &[
+    "documento",
+    "doc",
+    "identificacion",
+    "identidad",
+    "identidade",
+];
+
 /// Un reconocedor de un tipo de documento.
 pub(crate) struct Recognizer {
     pub kind: IdKind,
     pub pattern: Regex,
-    /// Palabras clave ya normalizadas (minúsculas, sin tildes).
-    pub context: &'static [&'static str],
+    /// Palabras clave ya normalizadas (minúsculas, sin tildes), más las genéricas.
+    pub context: Vec<&'static str>,
     /// Recibe el texto encontrado y su versión compacta; `None` si no es válido.
     pub check: fn(raw: &str, compact: &str) -> Option<Check>,
 }
@@ -46,7 +56,7 @@ impl Recognizer {
         Recognizer {
             kind,
             pattern: Regex::new(pattern).expect("patrón inválido en un reconocedor"),
-            context,
+            context: context.iter().chain(GENERIC_CONTEXT).copied().collect(),
             check,
         }
     }

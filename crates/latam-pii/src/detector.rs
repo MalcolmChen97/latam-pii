@@ -139,13 +139,13 @@ impl Detector {
         // Pegado a la izquierda solo se acepta si lo que tiene pegado es una de sus
         // palabras clave, como en `DNI12345678`; en ese caso cuenta como contexto.
         let glued = !text::boundary_before(input, start);
-        if glued && !text::glued_keyword(input, start, rec.context) {
+        if glued && !text::glued_keyword(input, start, &rec.context) {
             return None;
         }
         let raw = &input[start..end];
         let normalized = text::compact(raw);
         let check = (rec.check)(raw, &normalized)?;
-        let has_context = glued || text::has_context(input, start, end, rec.context);
+        let has_context = glued || text::has_context(input, start, end, &rec.context);
         if check.needs_context && !has_context {
             return None;
         }
