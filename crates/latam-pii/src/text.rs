@@ -136,9 +136,25 @@ pub(crate) fn has_context(text: &str, start: usize, end: usize, keywords: &[&str
         } else {
             (before.as_str(), after.as_str())
         };
+        let strict = k.bytes().any(|c| c.is_ascii_uppercase());
         word_positions(b, k).any(|(_, e)| !has_other_number(&b[e..]))
             || word_positions(a, k).any(|(s, _)| !has_other_number(&a[..s]))
+            || (strict && title_with_colon(&before_raw, k))
     })
+}
+
+/// Una sigla en mayúsculas también vale escrita con mayúscula inicial si la
+/// siguen dos puntos y justo después el número, como en un formulario:
+/// «Run: 12345678-5». «Run the job» o «Cc: juan, total …» siguen sin contar.
+fn title_with_colon(before: &str, sigla: &str) -> bool {
+    let mut chars = sigla.chars();
+    let title: String = chars
+        .next()
+        .into_iter()
+        .chain(chars.flat_map(char::to_lowercase))
+        .collect();
+    let found = word_positions(before, &title).any(|(_, e)| before[e..].trim() == ":");
+    found
 }
 
 /// Palabras de relleno que pueden ir entre la palabra genérica y el número:
@@ -228,6 +244,17 @@ fn word_positions<'a>(
         }
         None
     })
+}
+
+#[cfg(test)]
+#[test]
+fn sigla_con_mayuscula_inicial_y_dos_puntos() {
+    let kw = ["RUN"];
+    assert!(has_context("Run: 123456785", 5, 14, &kw));
+    assert!(has_context("RUN 123456785", 4, 13, &kw));
+    assert!(!has_context("Run the job 123456785", 12, 21, &kw));
+    assert!(!has_context("run: 123456785", 5, 14, &kw));
+    assert!(!has_context("Cc: juan, total 80123456", 16, 24, &["CC"]));
 }
 
 #[cfg(test)]

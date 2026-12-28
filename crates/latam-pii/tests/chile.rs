@@ -92,3 +92,10 @@ fn rut_que_empieza_con_cero_no_se_detecta() {
     // 00098765-4 pasaría el dígito verificador, pero un RUT no empieza con cero.
     assert!(Detector::new().detect("RUT 000987654").is_empty());
 }
+
+#[test]
+fn run_con_mayuscula_inicial_en_un_formulario() {
+    let f = Detector::new().detect("Run: 123456785");
+    assert_eq!(f.len(), 1, "{f:?}");
+    assert_eq!(f[0].kind, IdKind::ClRut);
+}
