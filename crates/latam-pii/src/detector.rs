@@ -145,7 +145,14 @@ impl Detector {
         let raw = &input[start..end];
         // Un número escrito con espacios no puede ser un trozo de otro más largo
         // (un teléfono o una tarjeta): «+51 987 654 321» no tiene un DNI dentro.
-        if raw.contains(' ') && text::spaced_group_around(input, start, end) {
+        // Pero si su propia palabra clave está justo antes, el número empieza ahí y lo
+        // que sigue es otra cosa: «DNI 45 678 912 987 654 321».
+        if raw.contains(' ')
+            && (text::spaced_group_before(input, start)
+                || (text::spaced_group_after(input, end)
+                    && !glued
+                    && !text::keyword_right_before(input, start, rec.context)))
+        {
             return None;
         }
         let normalized = text::compact(raw);

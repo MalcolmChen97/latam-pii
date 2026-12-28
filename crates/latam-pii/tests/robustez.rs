@@ -258,3 +258,33 @@ fn numeros_con_espacios_no_cortan_telefonos_ni_tarjetas() {
         "DNI [PE_DNI_1] 21 años"
     );
 }
+
+#[test]
+fn documento_con_espacios_seguido_de_otro_numero_se_oculta() {
+    let d = Detector::new();
+    for (t, esperado) in [
+        ("DNI 45 678 912 987 654 321", "DNI [PE_DNI_1] 987 654 321"),
+        ("DNI: 45 678 912 100 soles", "DNI: [PE_DNI_1] 100 soles"),
+        (
+            "DNI Nº 45 678 912 987 654 321",
+            "DNI Nº [PE_DNI_1] 987 654 321",
+        ),
+        ("CPF 529 982 247 25 100 reais", "CPF [BR_CPF_1] 100 reais"),
+    ] {
+        assert_eq!(d.redact(t).text, esperado);
+    }
+}
+
+#[test]
+fn el_ordinal_no_cuenta_como_letra_pegada() {
+    let d = Detector::new();
+    for (t, esperado) in [
+        ("DNI Nº12345678", "DNI Nº[PE_DNI_1]"),
+        ("DNI Nº 12345678", "DNI Nº [PE_DNI_1]"),
+        ("Documento Nº 12345678", "Documento Nº [PE_DNI_1]"),
+        ("Documento Nº12345678", "Documento Nº[PE_DNI_1]"),
+        ("RUC Nº20123456786", "RUC Nº[PE_RUC_1]"),
+    ] {
+        assert_eq!(d.redact(t).text, esperado);
+    }
+}
