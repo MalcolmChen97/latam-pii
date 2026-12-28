@@ -8,3 +8,4 @@
 - Documentos: Perú (RUC, DNI, carné de extranjería), Brasil (CPF, CNPJ también alfanumérico), México (CURP, RFC), Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI) y Chile (RUT/RUN).
 - Comando de consola `latam-pii` (detect, redact, restore, kinds).
 - Paquete de Python (PyO3) y de JavaScript (WebAssembly).
+- Reconocedor para Microsoft Presidio (`latam_pii.presidio.LatamPiiRecognizer`).
