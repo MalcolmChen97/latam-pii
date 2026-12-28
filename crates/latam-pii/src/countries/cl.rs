@@ -18,7 +18,9 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         r"[0-9]{1,2}[. ][0-9]{3}[. ][0-9]{3}\s?-\s?[0-9Kk]|[0-9]{7,8}-[0-9Kk]|[0-9]{7,8}[Kk]|[0-9]{8,9}",
         RUT_CONTEXT,
         |raw, c| {
-            if !checksum::cl_rut(c) {
+            // Un RUT nunca empieza con cero: «000987654» es otra cosa (por
+            // ejemplo, un carné de extranjería peruano con ceros a la izquierda).
+            if c.starts_with('0') || !checksum::cl_rut(c) {
                 return None;
             }
             // Sin guion, un número de 8 o 9 dígitos pasa por azar 1 de cada 11

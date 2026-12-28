@@ -1,0 +1,16 @@
+Agente: Buenas tardes, ¿me indica su número de DNI, por favor?
+Cliente: Sí, claro, es {{PE_DNI:50 690 972}}.
+Agente: Gracias, señora. ¿Y el RUC de su negocio?
+Cliente: Es {{PE_RUC:20 6891 7876 7}}, a nombre de la bodega.
+---
+Operador: ¿Su documento de identidad?
+Usuario: Mi dni es el {{PE_DNI:3950 0982}}, señorita.
+---
+Atendente: Pode me informar o CPF?
+Cliente: É {{BR_CPF:462 355 181 45}}.
+---
+Agente: ¿Me da su cédula?
+Cliente: Sí, cédula {{CO_CC:1 023 456 789}}.
+---
+Agente: ¿Su RUT?
+Cliente: Es el {{CL_RUT:8 506 228-K}}.

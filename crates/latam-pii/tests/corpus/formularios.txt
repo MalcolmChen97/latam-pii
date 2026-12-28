@@ -1,0 +1,57 @@
+FORMULARIO DE INSCRIPCIÓN
+Nombres: Carmen Rosa
+Apellidos: Huamán Torres
+Tipo de documento: DNI
+Número: {{PE_DNI:50690972}}
+Fecha de nacimiento: 12/03/1995
+Teléfono: 976543210
+---
+SOLICITUD DE CRÉDITO
+Razón social: Inversiones Cumbe S.A.C.
+RUC: {{PE_RUC:20689178767}}
+Representante: Jorge Chávez
+DNI: {{PE_DNI:39500982-F}}
+Monto solicitado: S/ 25 000
+Plazo: 24 meses
+---
+FICHA DE EMPLEADO
+Nombre: Ana Vásquez
+Documento: {{PE_CE:000987654}} (carné de extranjería)
+Código de empleado: 004512
+Área: Contabilidad
+---
+CADASTRO
+Nome: João Pereira
+CPF: {{BR_CPF:70375562893}}
+CNPJ da empresa: {{BR_CNPJ:16080298286853}}
+CEP: 01310-100
+---
+ALTA EN NÓMINA
+Nombre: Laura Gómez
+CURP: {{MX_CURP:MPFD020308HTCMXJ63}}
+RFC: {{MX_RFC:TKXB511125UD2}}
+No. de empleado: 20261228
+---
+REGISTRO
+Nombre: Pedro Rojas
+Cédula: {{CO_CC:79.876.543}}
+NIT: {{CO_NIT:9158371548}}
+---
+FORMULARIO
+Apellido y nombre: Martín Sosa
+CUIL: {{AR_CUIT:24772962122}}
+DNI: {{AR_DNI:28.456.789}}
+---
+DATOS PERSONALES
+Nombre: Valentina Muñoz
+RUT: {{CL_RUT:3.261.677-1}}
+---
+DATOS DEL CONTRIBUYENTE
+Nombre: Andrés Paredes
+Cédula de identidad: {{EC_CI:2327433609}}
+RUC: {{EC_RUC:1734988973001}}
+---
+PLANILLA
+Nombre: María Pérez
+C.I.: {{VE_CI:V-14.567.890}}
+RIF: {{VE_RIF:P746687759}}

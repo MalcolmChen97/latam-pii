@@ -117,13 +117,33 @@ pub(crate) fn has_context(text: &str, start: usize, end: usize, keywords: &[&str
         } else {
             (before.as_str(), after.as_str())
         };
-        word_positions(b, k).any(|(_, e)| !has_digit(&b[e..]))
-            || word_positions(a, k).any(|(s, _)| !has_digit(&a[..s]))
+        word_positions(b, k).any(|(_, e)| !has_other_number(&b[e..]))
+            || word_positions(a, k).any(|(s, _)| !has_other_number(&a[..s]))
     })
 }
 
-fn has_digit(s: &str) -> bool {
-    s.bytes().any(|b| b.is_ascii_digit())
+/// Hay otro número largo (6 dígitos o más, contando separadores `.`, `-` o un
+/// espacio entre grupos) entre la palabra clave y el candidato. Así la palabra
+/// clave no alcanza a otro número, pero una hora («09:13»), un día o un
+/// número de orden corto no la cortan.
+fn has_other_number(s: &str) -> bool {
+    let mut count = 0;
+    let mut prev_digit = false;
+    for c in s.chars() {
+        if c.is_ascii_digit() {
+            count += 1;
+            if count >= 6 {
+                return true;
+            }
+            prev_digit = true;
+        } else if matches!(c, '.' | '-' | ' ') && prev_digit {
+            prev_digit = false;
+        } else {
+            count = 0;
+            prev_digit = false;
+        }
+    }
+    false
 }
 
 /// Posiciones (inicio, fin) de `needle` como palabra completa dentro de `haystack`.
@@ -151,6 +171,17 @@ fn word_positions<'a>(
         }
         None
     })
+}
+
+#[cfg(test)]
+#[test]
+fn numero_largo_entre_medio() {
+    assert!(has_other_number(" 12345678 y "));
+    assert!(has_other_number(" 12.345.678 y "));
+    assert!(!has_other_number(
+        " para la reserva?\n[09:13] Luis: dale, es "
+    ));
+    assert!(!has_other_number(" el 28/12/2026 es "));
 }
 
 #[cfg(test)]

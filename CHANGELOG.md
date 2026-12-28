@@ -10,5 +10,14 @@
 - Comando de consola `latam-pii` (detect, redact, restore, kinds).
 - Paquete de Python (PyO3) y de JavaScript (WebAssembly).
 - Reconocedor para Microsoft Presidio (`latam_pii.presidio.LatamPiiRecognizer`).
-- Un RFC cuyo verificador no cuadra solo se detecta con una palabra clave cerca (evita confundirlo con códigos de lote).
 - `restore` acepta marcadores en minúsculas o con espacios (`[ pe_dni_1 ]`), y `unknown_placeholders` lista los que no tienen valor; la consola avisa de ellos.
+- Corpus de prueba realista y ficticio que mide fugas y falsos positivos por tipo de texto (`cargo run -p latam-pii --example corpus`).
+
+### Corregido (revisión de diciembre de 2026)
+- Un número que fallaba la validación ya no tapaba a uno válido que empezaba en la misma posición.
+- Números con espacios y palabra clave pegada al número (`DNI:12345678`).
+- Palabras genéricas («documento», «identificación») sirven de contexto.
+- Una palabra clave ya no alcanza a otro número que está más lejos, y las siglas ambiguas solo cuentan en mayúsculas.
+- RUC peruano con guiones (`20-12345678-6`).
+- Un RUT chileno no puede empezar con cero.
+- Un RFC cuyo verificador no cuadra solo se detecta con una palabra clave cerca (evita confundirlo con códigos de lote).

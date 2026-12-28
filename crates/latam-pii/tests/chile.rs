@@ -86,3 +86,9 @@ fn todos_los_paises_juntos() {
     );
     assert_eq!(r.vault.restore(&r.text), original);
 }
+
+#[test]
+fn rut_que_empieza_con_cero_no_se_detecta() {
+    // 00098765-4 pasaría el dígito verificador, pero un RUT no empieza con cero.
+    assert!(Detector::new().detect("RUT 000987654").is_empty());
+}
