@@ -27,21 +27,20 @@ pub(crate) struct Check {
 }
 
 /// Palabras que sirven de contexto para cualquier documento: «Nro. de documento:»,
-/// «Mi documento es», «N° doc», «identificación». Se suman a las de cada reconocedor.
-const GENERIC_CONTEXT: &[&str] = &[
-    "documento",
-    "doc",
-    "identificacion",
-    "identidad",
-    "identidade",
-];
+/// «Mi documento es», «identificación». A diferencia de las de cada reconocedor,
+/// solo cuentan si están justo antes del número (ver `text::generic_right_before`),
+/// para que «el documento factura F0012345» no oculte la factura.
+pub(crate) const GENERIC_CONTEXT: &[&str] =
+    &["documento", "identificacion", "identidad", "identidade"];
 
 /// Un reconocedor de un tipo de documento.
 pub(crate) struct Recognizer {
     pub kind: IdKind,
     pub pattern: Regex,
-    /// Palabras clave ya normalizadas (minúsculas, sin tildes), más las genéricas.
-    pub context: Vec<&'static str>,
+    /// Palabras clave propias, ya normalizadas (minúsculas, sin tildes).
+    pub context: &'static [&'static str],
+    /// Si las palabras genéricas («documento», «identidad») le sirven de contexto.
+    pub generic: bool,
     /// Recibe el texto encontrado y su versión compacta; `None` si no es válido.
     pub check: fn(raw: &str, compact: &str) -> Option<Check>,
 }
@@ -56,7 +55,11 @@ impl Recognizer {
         Recognizer {
             kind,
             pattern: Regex::new(pattern).expect("patrón inválido en un reconocedor"),
-            context: context.iter().chain(GENERIC_CONTEXT).copied().collect(),
+            context,
+            // El carné de extranjería acepta cualquier código de 8 a 12 caracteres, y
+            // la cédula colombiana y el DNI argentino cualquier número de 6 a 10 dígitos:
+            // con una palabra genérica bastaría para tapar facturas y expedientes.
+            generic: !matches!(kind, IdKind::PeCe | IdKind::CoCc | IdKind::ArDni),
             check,
         }
     }

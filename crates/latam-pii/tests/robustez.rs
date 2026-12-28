@@ -84,6 +84,19 @@ fn con_espacios_y_sin_contexto_no_se_detecta() {
 }
 
 #[test]
+fn palabras_genericas_no_tapan_facturas_ni_expedientes() {
+    let d = Detector::new();
+    for t in [
+        "Adjunto el documento factura F0012345",
+        "ver doc INV20240001 en la carpeta",
+        "Documento: expediente 2024123456",
+        "documento 1234567",
+    ] {
+        assert!(d.detect(t).is_empty(), "{t}: {:?}", d.detect(t));
+    }
+}
+
+#[test]
 fn palabras_genericas_sirven_de_contexto() {
     let d = Detector::builder()
         .countries([latam_pii::Country::PE])
@@ -91,7 +104,7 @@ fn palabras_genericas_sirven_de_contexto() {
     for t in [
         "Nro. de documento: 12345678",
         "Mi documento es 12345678",
-        "N° doc 12345678",
+        "N° de documento nro. 12345678",
         "número de identificación 12345678",
         "documento de identidad 12345678",
     ] {
@@ -99,8 +112,10 @@ fn palabras_genericas_sirven_de_contexto() {
         assert_eq!(f.len(), 1, "{t}: {f:?}");
         assert_eq!(f[0].kind, IdKind::PeDni, "{t}");
     }
-    // «doc» solo cuenta como palabra completa.
+    // «doc» no cuenta, y la palabra genérica solo vale justo antes del número.
     assert!(d.detect("docker run 12345678").is_empty());
+    assert!(d.detect("ver doc 12345678").is_empty());
+    assert!(d.detect("el documento pedido 12345678").is_empty());
 }
 
 #[test]

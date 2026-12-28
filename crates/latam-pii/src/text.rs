@@ -122,6 +122,44 @@ pub(crate) fn has_context(text: &str, start: usize, end: usize, keywords: &[&str
     })
 }
 
+/// Palabras de relleno que pueden ir entre la palabra genérica y el número:
+/// «documento nro. 12345678», «mi documento de identidad es 12345678».
+const FILLER: &[&str] = &[
+    "de", "del", "es", "nro", "no", "n", "num", "numero", "mi", "su",
+];
+
+/// Una palabra genérica («documento», «identidad»…) está justo antes de `start`,
+/// con solo signos o palabras de relleno en medio. «documento factura F0012345»
+/// no cuenta, porque «factura» está en medio.
+pub(crate) fn generic_right_before(text: &str, start: usize) -> bool {
+    let before: String = {
+        let rev: Vec<char> = text[..start].chars().rev().take(BEFORE).collect();
+        rev.into_iter().rev().collect()
+    };
+    let folded = fold(&before);
+    // Lo que hay entre la última palabra y el número debe ser solo signos.
+    let tail_ok = folded
+        .chars()
+        .rev()
+        .take_while(|c| !c.is_alphanumeric())
+        .all(|c| c.is_whitespace() || ":.#°º-=()".contains(c));
+    if !tail_ok {
+        return false;
+    }
+    let mut words = folded
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|w| !w.is_empty())
+        .rev();
+    for _ in 0..4 {
+        match words.next() {
+            Some(w) if crate::countries::GENERIC_CONTEXT.contains(&w) => return true,
+            Some(w) if FILLER.contains(&w) => continue,
+            _ => return false,
+        }
+    }
+    false
+}
+
 /// Hay otro número largo (6 dígitos o más, contando separadores `.`, `-` o un
 /// espacio entre grupos) entre la palabra clave y el candidato. Así la palabra
 /// clave no alcanza a otro número, pero una hora («09:13»), un día o un
@@ -171,6 +209,20 @@ fn word_positions<'a>(
         }
         None
     })
+}
+
+#[cfg(test)]
+#[test]
+fn palabra_generica_justo_antes() {
+    let at = |t: &str| generic_right_before(t, t.len());
+    assert!(at("Nro. de documento: "));
+    assert!(at("Mi documento es "));
+    assert!(at("documento de identidad "));
+    assert!(at("N° de documento nro. "));
+    assert!(!at("Adjunto el documento factura "));
+    assert!(!at("Documento: expediente "));
+    assert!(!at("ver doc "));
+    assert!(!at("documento, pedido "));
 }
 
 #[cfg(test)]
