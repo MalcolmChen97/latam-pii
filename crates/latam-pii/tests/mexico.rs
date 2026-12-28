@@ -87,6 +87,18 @@ fn rfc_con_verificador_incorrecto_se_oculta_con_menos_confianza() {
 }
 
 #[test]
+fn rfc_con_verificador_incorrecto_y_sin_contexto_no_se_detecta() {
+    // Un código de lote con forma de RFC y verificador que no cuadra.
+    assert!(kinds("Lote ABCD800101XY9 enviado").is_empty());
+    assert!(kinds("PEGJ800101AB7").is_empty());
+    // Con verificador correcto sí se detecta aunque no haya contexto.
+    assert_eq!(
+        kinds("PEGJ800101AB6"),
+        vec![(IdKind::MxRfc, "PEGJ800101AB6".to_string())]
+    );
+}
+
+#[test]
 fn rfc_con_fecha_invalida_no_se_detecta() {
     assert!(kinds("PEGJ801301AB6").is_empty());
 }
