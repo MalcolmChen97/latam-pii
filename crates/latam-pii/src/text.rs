@@ -203,36 +203,67 @@ pub(crate) fn keyword_right_before(text: &str, start: usize, keywords: &[&str]) 
     })
 }
 
-/// Una palabra genérica («documento», «identidad»…) está justo antes de `start`,
-/// con solo signos o palabras de relleno en medio. «documento factura F0012345»
-/// no cuenta, porque «factura» está en medio.
-pub(crate) fn generic_right_before(text: &str, start: usize) -> bool {
+/// Las palabras que hay antes de `start`, normalizadas y de la más cercana a la
+/// más lejana. Vacío si entre la última y el número hay algo más que signos.
+fn words_before(text: &str, start: usize) -> Vec<String> {
     let before: String = {
         let rev: Vec<char> = text[..start].chars().rev().take(BEFORE).collect();
         rev.into_iter().rev().collect()
     };
     let folded = fold(&before);
-    // Lo que hay entre la última palabra y el número debe ser solo signos.
     let tail_ok = folded
         .chars()
         .rev()
         .take_while(|c| !is_alnum(*c))
         .all(is_filler_sign);
     if !tail_ok {
-        return false;
+        return Vec::new();
     }
-    let mut words = folded
+    folded
         .split(|c: char| !is_alnum(c))
         .filter(|w| !w.is_empty())
-        .rev();
-    for _ in 0..4 {
-        match words.next() {
-            Some(w) if crate::countries::GENERIC_CONTEXT.contains(&w) => return true,
-            Some(w) if FILLER.contains(&w) => continue,
-            _ => return false,
-        }
+        .rev()
+        .map(str::to_string)
+        .collect()
+}
+
+/// Cuántas palabras de relleno se aceptan entre la palabra genérica y el número.
+const MAX_FILLER: usize = 3;
+
+/// Una palabra genérica («documento», «identidad»…) está justo antes de `start`,
+/// con solo signos o palabras de relleno en medio. «documento factura F0012345»
+/// no cuenta, porque «factura» está en medio.
+pub(crate) fn generic_right_before(text: &str, start: usize) -> bool {
+    generic_position(&words_before(text, start)).is_some()
+}
+
+/// Como [`generic_right_before`], pero exige una frase que solo se usa para el
+/// documento de una persona: «documento de identidad» o «nro. de documento».
+/// «documento 1234567» no cuenta.
+pub(crate) fn generic_phrase_right_before(text: &str, start: usize) -> bool {
+    let words = words_before(text, start);
+    let Some(i) = generic_position(&words) else {
+        return false;
+    };
+    let previous = words[i + 1..]
+        .iter()
+        .map(String::as_str)
+        .find(|w| *w != "de");
+    match words[i].as_str() {
+        "documento" => previous.is_some_and(|w| matches!(w, "nro" | "no" | "n" | "num" | "numero")),
+        _ => previous == Some("documento"),
     }
-    false
+}
+
+/// Posición de la palabra genérica más cercana, saltando el relleno.
+fn generic_position(words: &[String]) -> Option<usize> {
+    let i = words
+        .iter()
+        .take(MAX_FILLER + 1)
+        .position(|w| !FILLER.contains(&w.as_str()))?;
+    crate::countries::GENERIC_CONTEXT
+        .contains(&words[i].as_str())
+        .then_some(i)
 }
 
 /// Hay otro número largo (6 dígitos o más, contando separadores `.`, `-` o un
@@ -311,6 +342,23 @@ fn palabra_generica_justo_antes() {
     assert!(!at("Documento: expediente "));
     assert!(!at("ver doc "));
     assert!(!at("documento, pedido "));
+}
+
+#[cfg(test)]
+#[test]
+fn frase_generica_justo_antes() {
+    let at = |t: &str| generic_phrase_right_before(t, t.len());
+    assert!(at("Documento de identidad: "));
+    assert!(at("documento de identidad nro. "));
+    assert!(at("Nro. de documento: "));
+    assert!(at("N° de documento "));
+    assert!(at("Nº documento: "));
+    assert!(at("Número de documento de identidad es "));
+    assert!(!at("documento "));
+    assert!(!at("Documento: "));
+    assert!(!at("Documento Nº "));
+    assert!(!at("Nro. de documento factura "));
+    assert!(!at("identidad "));
 }
 
 #[cfg(test)]

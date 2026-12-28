@@ -159,7 +159,7 @@ Un dígito verificador mal escrito no deja pasar el documento: si su propia pala
 Sobre las palabras clave:
 
 - Se buscan hasta 48 caracteres antes del número y 24 después. No cuentan si en medio hay otro número largo: en «DNI 12345678 y pedido 87654321» solo se oculta el primero. Una hora o una fecha en medio (como en un chat) no las corta.
-- Además de las de cada documento, sirven «documento», «identificación» e «identidad», pero solo justo antes del número (`Nro. de documento: 12345678`): en «el documento factura F0012345» no cuentan. No valen para el carné de extranjería, la cédula colombiana ni el DNI argentino, que aceptan códigos demasiado comunes.
+- Además de las de cada documento, sirven «documento», «identificación» e «identidad», pero solo justo antes del número (`Nro. de documento: 12345678`): en «el documento factura F0012345» no cuentan. No valen para el carné de extranjería, la cédula colombiana ni el DNI argentino, que aceptan códigos demasiado comunes. A la cédula colombiana y al DNI argentino sí les sirve una frase inequívoca justo antes: «documento de identidad» o «nro. de documento», con un poco menos de confianza (+0,10).
 - Las siglas cortas y ambiguas («CC», «CI», «CE», «RUN», «CDI») solo cuentan en mayúsculas, o con mayúscula inicial y dos puntos justo antes del número (`Run: 123456785`): «150 cc» o «run the job» no son contexto.
 - También vale la palabra pegada al número (`DNI:12345678`, `RUC20123456786`).
 - Los números escritos con espacios (`50 690 972`, como en un dictado o una foto) se aceptan si hay una palabra clave cerca y no son un trozo de otro número más largo: en `+51 987 654 321` o en una tarjeta `4111 1111 1111 1111` no se busca un DNI.

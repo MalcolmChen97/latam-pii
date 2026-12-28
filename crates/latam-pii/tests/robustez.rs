@@ -288,3 +288,48 @@ fn el_ordinal_no_cuenta_como_letra_pegada() {
         assert_eq!(d.redact(t).text, esperado);
     }
 }
+
+#[test]
+fn frases_inequivocas_sirven_para_colombia_y_argentina() {
+    use latam_pii::Country;
+    let co = Detector::builder().countries([Country::CO]).build();
+    let ar = Detector::builder().countries([Country::AR]).build();
+    for (d, t, esperado) in [
+        (
+            &co,
+            "Documento de identidad: 1234567890",
+            "Documento de identidad: [CO_CC_1]",
+        ),
+        (
+            &co,
+            "Nº de documento: 80.123.456",
+            "Nº de documento: [CO_CC_1]",
+        ),
+        (
+            &ar,
+            "Nro. de documento: 30123456",
+            "Nro. de documento: [AR_DNI_1]",
+        ),
+        (
+            &ar,
+            "Nro. de documento: 30 123 456 100 pesos",
+            "Nro. de documento: [AR_DNI_1] 100 pesos",
+        ),
+    ] {
+        assert_eq!(d.redact(t).text, esperado);
+    }
+    // «documento» a secas no alcanza, ni la frase si hay otra palabra en medio.
+    for t in [
+        "Documento: 30.123.456",
+        "documento 1234567890",
+        "Nro. de documento factura 1234567890",
+    ] {
+        assert!(co.detect(t).is_empty(), "{t}");
+        assert!(ar.detect(t).is_empty(), "{t}");
+    }
+    // Con todos los países, 8 dígitos siguen saliendo como DNI peruano.
+    let r = Detector::new().redact("Documento de identidad: 12345678 y nada más");
+    assert_eq!(r.text, "Documento de identidad: [PE_DNI_1] y nada más");
+    let r = Detector::new().redact("Nro. de documento: 12345678");
+    assert_eq!(r.text, "Nro. de documento: [PE_DNI_1]");
+}
