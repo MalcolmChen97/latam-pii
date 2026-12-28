@@ -1,0 +1,11 @@
+/target
+**/*.rs.bk
+*.pdb
+.DS_Store
+__pycache__/
+*.so
+*.pyd
+.venv/
+node_modules/
+pkg/
+dist/
