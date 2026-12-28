@@ -57,7 +57,8 @@ const BEFORE: usize = 48;
 const AFTER: usize = 24;
 
 /// Busca alguna palabra clave cerca del tramo `start..end`.
-/// Las palabras clave deben venir ya normalizadas con [`fold`].
+/// Las palabras clave en minúsculas deben venir ya normalizadas con [`fold`];
+/// las que tienen mayúsculas se comparan tal cual, distinguiendo mayúsculas.
 ///
 /// La palabra clave solo cuenta para el número más cercano: si entre ella y el
 /// tramo hay otro dígito, no se usa. Así en `DNI 12345678 y pedido 87654321`
@@ -66,14 +67,24 @@ pub(crate) fn has_context(text: &str, start: usize, end: usize, keywords: &[&str
     if keywords.is_empty() {
         return false;
     }
-    let before: String = {
+    let before_raw: String = {
         let rev: Vec<char> = text[..start].chars().rev().take(BEFORE).collect();
-        fold(&rev.into_iter().rev().collect::<String>())
+        rev.into_iter().rev().collect()
     };
-    let after = fold(&text[end..].chars().take(AFTER).collect::<String>());
+    let after_raw: String = text[end..].chars().take(AFTER).collect();
+    let before = fold(&before_raw);
+    let after = fold(&after_raw);
     keywords.iter().any(|k| {
-        word_positions(&before, k).any(|(_, e)| !has_digit(&before[e..]))
-            || word_positions(&after, k).any(|(s, _)| !has_digit(&after[..s]))
+        // Una sigla corta y ambigua (como «CC» o «RUN») se escribe en mayúsculas en
+        // la lista y solo cuenta si aparece así en el texto: «150 cc» o «run the
+        // job» no son contexto.
+        let (b, a) = if k.bytes().any(|c| c.is_ascii_uppercase()) {
+            (before_raw.as_str(), after_raw.as_str())
+        } else {
+            (before.as_str(), after.as_str())
+        };
+        word_positions(b, k).any(|(_, e)| !has_digit(&b[e..]))
+            || word_positions(a, k).any(|(s, _)| !has_digit(&a[..s]))
     })
 }
 
@@ -136,6 +147,12 @@ mod tests {
         assert!(!has_context(t, 22, 30, &["dni"]));
         let t = "12345678 (DNI) y 87654321";
         assert!(has_context(t, 0, 8, &["dni"]));
+    }
+
+    #[test]
+    fn siglas_en_mayusculas_distinguen_mayusculas() {
+        assert!(has_context("CC 80123456", 3, 11, &["CC"]));
+        assert!(!has_context("150 cc 80123456", 7, 15, &["CC"]));
     }
 
     #[test]

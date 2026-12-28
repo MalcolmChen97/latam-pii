@@ -8,7 +8,7 @@ const CI_CONTEXT: &[&str] = &[
     "cedula",
     "cedula de identidad",
     "c.i",
-    "ci",
+    "CI",
     "identificacion",
     "numero de identificacion",
 ];

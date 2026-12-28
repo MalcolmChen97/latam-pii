@@ -18,9 +18,9 @@ const CE_CONTEXT: &[&str] = &[
     "carne de identidad de extranjero",
     "carne de permiso temporal de permanencia",
     "c.e",
-    "ce",
-    "cpp",
-    "ptp",
+    "CE",
+    "CPP",
+    "PTP",
 ];
 
 pub(super) fn recognizers() -> Vec<Recognizer> {

@@ -4,7 +4,7 @@ use super::{Check, Recognizer};
 use crate::checksum;
 use crate::kind::IdKind;
 
-const CUIT_CONTEXT: &[&str] = &["cuit", "cuil", "cdi", "c.u.i.t", "c.u.i.l"];
+const CUIT_CONTEXT: &[&str] = &["cuit", "cuil", "CDI", "c.u.i.t", "c.u.i.l"];
 const DNI_CONTEXT: &[&str] = &["dni", "d.n.i", "documento nacional de identidad"];
 
 pub(super) fn recognizers() -> Vec<Recognizer> {
