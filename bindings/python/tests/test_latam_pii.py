@@ -56,7 +56,7 @@ def test_to_dict():
 
 
 def test_paises():
-    assert set(latam_pii.countries()) == {"PE", "MX", "CO", "AR", "CL", "BR"}
+    assert set(latam_pii.countries()) == {"PE", "MX", "CO", "AR", "CL", "EC", "BR"}
 
 
 def test_ejemplos_de_la_documentacion():

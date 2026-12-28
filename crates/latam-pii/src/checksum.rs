@@ -210,3 +210,54 @@ pub fn cl_rut(n: &str) -> bool {
     };
     dv.starts_with(expected)
 }
+
+fn ec_province_ok(d: &[u32]) -> bool {
+    let p = d[0] * 10 + d[1];
+    (1..=24).contains(&p) || p == 30 || p == 50
+}
+
+/// Cédula de identidad de Ecuador (10 dígitos): provincia, tercer dígito y
+/// verificador módulo 10.
+pub fn ec_ci(n: &str) -> bool {
+    if n.len() != 10 {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    if !ec_province_ok(&d) || d[2] > 6 {
+        return false;
+    }
+    let sum: u32 = d
+        .iter()
+        .enumerate()
+        .map(|(i, v)| {
+            let x = if i % 2 == 0 { v * 2 } else { *v };
+            if x > 9 {
+                x - 9
+            } else {
+                x
+            }
+        })
+        .sum();
+    sum % 10 == 0
+}
+
+/// RUC de Ecuador (13 dígitos): persona natural, entidad pública o sociedad.
+pub fn ec_ruc(n: &str) -> bool {
+    if n.len() != 13 {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    if !ec_province_ok(&d) {
+        return false;
+    }
+    let natural = || &n[10..] != "000" && ec_ci(&n[..10]);
+    let public = || &n[9..] != "0000" && weighted(&d[..9], &[3, 2, 7, 6, 5, 4, 3, 2, 1]) % 11 == 0;
+    let juridical =
+        || &n[10..] != "000" && weighted(&d[..10], &[4, 3, 2, 7, 6, 5, 4, 3, 2, 1]) % 11 == 0;
+    match d[2] {
+        0..=5 => natural(),
+        6 => public() || natural(),
+        9 => public() || juridical(),
+        _ => false,
+    }
+}
