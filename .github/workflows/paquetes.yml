@@ -1,6 +1,6 @@
 # Construye los paquetes de Python (ruedas para Linux, macOS y Windows) y de
 # JavaScript, y los deja como artefactos descargables. No publica nada: subir a
-# PyPI o npm es un paso manual (ver docs/PUBLICAR.md).
+# PyPI o npm es un paso manual.
 name: Paquetes
 
 on:
