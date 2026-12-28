@@ -36,15 +36,20 @@ pip install maturin
 maturin publish        # te pide el token de PyPI
 ```
 
-`maturin publish` sube la rueda de tu sistema operativo. Para Windows, macOS y Linux a la vez conviene un flujo de GitHub Actions con `PyO3/maturin-action` (pendiente).
+`maturin publish` sube solo la rueda de tu sistema operativo. Para Windows, macOS y Linux a la vez, corre el flujo **Paquetes** (pestaña Actions > Paquetes > Run workflow, o al crear una etiqueta `v*`): deja las ruedas y el `sdist` como artefactos. Descárgalos en una carpeta `dist/` y súbelos con:
+
+```bash
+pip install twine
+twine upload dist/*
+```
 
 ### JavaScript (npm)
 
+El flujo **Paquetes** también deja el paquete de npm listo (`latam-pii-0.1.0.tgz`), ya con el nombre `latam-pii`. Descárgalo y súbelo:
+
 ```bash
-cd bindings/js
-wasm-pack build --target bundler --out-dir pkg --out-name latam_pii
-# wasm-pack usa el nombre del crate; cámbialo a "latam-pii" en pkg/package.json
-npm publish ./pkg --access public
+npm login
+npm publish latam-pii-0.1.0.tgz --access public
 ```
 
 ## 4. Después de publicar
