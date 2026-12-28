@@ -7,6 +7,7 @@ use regex::Regex;
 use crate::kind::{Country, IdKind};
 
 mod br;
+mod co;
 mod mx;
 mod pe;
 
@@ -51,6 +52,7 @@ impl Recognizer {
 pub(crate) fn recognizers_for(country: Country) -> Vec<Recognizer> {
     match country {
         Country::BR => br::recognizers(),
+        Country::CO => co::recognizers(),
         Country::MX => mx::recognizers(),
         Country::PE => pe::recognizers(),
     }
