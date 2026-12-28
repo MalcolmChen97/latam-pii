@@ -189,3 +189,24 @@ pub fn ar_cuit(n: &str) -> bool {
     };
     expected == d[10]
 }
+
+/// RUT/RUN de Chile: cuerpo numérico más dígito verificador (0-9 o K).
+pub fn cl_rut(n: &str) -> bool {
+    if n.len() < 2 || n.len() > 9 {
+        return false;
+    }
+    let (body, dv) = n.split_at(n.len() - 1);
+    let Some(d) = digits(body) else { return false };
+    let s: u32 = d
+        .iter()
+        .rev()
+        .enumerate()
+        .map(|(i, v)| v * (2 + (i as u32 % 6)))
+        .sum();
+    let expected = match 11 - s % 11 {
+        11 => '0',
+        10 => 'K',
+        x => char::from_digit(x, 10).unwrap_or('?'),
+    };
+    dv.starts_with(expected)
+}

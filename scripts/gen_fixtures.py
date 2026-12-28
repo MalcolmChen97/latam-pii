@@ -12,6 +12,7 @@ from pathlib import Path
 
 from stdnum.ar import cuit
 from stdnum.br import cnpj, cpf
+from stdnum.cl import rut
 from stdnum.co import nit
 from stdnum.mx import curp, rfc
 from stdnum.pe import cui, ruc
@@ -154,6 +155,17 @@ def ar_cuit():
     write("ar_cuit.csv", rows)
 
 
+def cl_rut():
+    rows = []
+    for _ in range(500):
+        body = str(rng.randint(1_000_000, 29_999_999))
+        good = body + rut.calc_check_digit(body)
+        rows.append((good, rut.is_valid(good)))
+        bad = body + rng.choice([c for c in "0123456789K" if c != good[-1]])
+        rows.append((bad, rut.is_valid(bad)))
+    write("cl_rut.csv", rows)
+
+
 if __name__ == "__main__":
     pe_ruc()
     pe_dni()
@@ -163,3 +175,4 @@ if __name__ == "__main__":
     mx_rfc()
     co_nit()
     ar_cuit()
+    cl_rut()

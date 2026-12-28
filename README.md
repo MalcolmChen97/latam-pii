@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión en desarrollo. Por ahora cubre **Perú**, **Brasil**, **México**, **Colombia** y **Argentina**; los demás países se agregan uno por uno. Todavía no está publicada en crates.io.
+> **Estado:** primera versión en desarrollo. Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina** y **Chile**. Todavía no está publicada en crates.io.
 
 ## Por qué
 
@@ -34,9 +34,11 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `AR_CUIT` | CUIT / CUIL de Argentina | Dígito verificador. Se detecta sin contexto. |
 | `AR_DNI` | DNI de Argentina | Necesita una palabra clave cerca («DNI»). |
 
-Próximo país: Chile (RUT).
+| `CL_RUT` | RUT / RUN de Chile | Dígito verificador (0-9 o K). Con guion se detecta sin contexto; sin guion necesita «RUT» o «RUN» cerca. |
 
-Un mismo número puede ser válido en dos países (por ejemplo, `20123456786` es RUC peruano y CUIT argentino). Gana el que tenga su palabra clave cerca; si ninguno la tiene, gana el país que va primero en `countries(...)`. Por defecto el orden es Perú, México, Colombia, Argentina y Brasil; si tus textos son de un solo país, elige solo ese.
+¿Falta tu país? Revisa [CONTRIBUTING.md](CONTRIBUTING.md): agregar uno es una contribución pequeña y bienvenida.
+
+Un mismo número puede ser válido en dos países (por ejemplo, `20123456786` es RUC peruano y CUIT argentino). Gana el que tenga su palabra clave cerca; si ninguno la tiene, gana el país que va primero en `countries(...)`. Por defecto el orden es Perú, México, Colombia, Argentina, Chile y Brasil; si tus textos son de un solo país, elige solo ese.
 
 ## Cómo se usa
 
@@ -134,7 +136,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version in development. It currently covers **Peru**, **Brazil**, **Mexico**, **Colombia** and **Argentina**; other countries are added one at a time. Not yet published on crates.io.
+> **Status:** first version in development. It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina** and **Chile**. Not yet published on crates.io.
 
 ### Why
 
@@ -155,6 +157,7 @@ The most used open source PII tools (such as Microsoft Presidio) ship recognizer
 | `CO_CC` | Colombia citizen ID (cédula) | Requires a nearby keyword. |
 | `AR_CUIT` | Argentina CUIT / CUIL | Check digit. Detected without context. |
 | `AR_DNI` | Argentina DNI | Requires a nearby keyword. |
+| `CL_RUT` | Chile RUT / RUN | Check digit (0-9 or K). With a dash it needs no context; without one it needs "RUT" or "RUN" nearby. |
 
 The same number can be valid in two countries (`20123456786` is both a Peruvian RUC and an Argentine CUIT). The one with its keyword nearby wins; otherwise the first country passed to `countries(...)` wins. If your texts come from one country, select only that one.
 
