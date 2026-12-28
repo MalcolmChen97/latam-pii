@@ -1,5 +1,7 @@
 [workspace]
 members = ["crates/latam-pii", "crates/latam-pii-cli"]
+# Los bindings se compilan aparte (con maturin y wasm-pack).
+exclude = ["bindings"]
 resolver = "2"
 
 [workspace.package]

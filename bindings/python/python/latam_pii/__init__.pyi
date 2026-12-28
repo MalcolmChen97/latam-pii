@@ -1,0 +1,43 @@
+from typing import List, Optional, Tuple
+
+__version__: str
+
+class Finding:
+    kind: str
+    country: str
+    start: int
+    end: int
+    text: str
+    normalized: str
+    confidence: float
+    checksum_valid: bool
+    has_context: bool
+    def to_dict(self) -> dict: ...
+
+class Vault:
+    def restore(self, text: str) -> str: ...
+    def entries(self) -> List[Tuple[str, str]]: ...
+    def to_json(self) -> str: ...
+    @staticmethod
+    def from_json(data: str) -> "Vault": ...
+    def __len__(self) -> int: ...
+
+class Redaction:
+    text: str
+    findings: List[Finding]
+    vault: Vault
+
+class Detector:
+    def __init__(
+        self,
+        countries: Optional[List[str]] = None,
+        kinds: Optional[List[str]] = None,
+        min_confidence: float = 0.5,
+    ) -> None: ...
+    def detect(self, text: str) -> List[Finding]: ...
+    def redact(self, text: str, style: str = "placeholder") -> Redaction: ...
+    def kinds(self) -> List[str]: ...
+
+def countries() -> List[str]: ...
+def redact(text: str, style: str = "placeholder") -> Redaction: ...
+def detect(text: str) -> List[Finding]: ...
