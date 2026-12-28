@@ -157,6 +157,26 @@ fn carne_de_extranjeria_con_contexto() {
 }
 
 #[test]
+fn carne_de_extranjeria_alfanumerico_y_con_sigla_ce() {
+    assert_eq!(
+        kinds("CE N° X12345678"),
+        vec![(IdKind::PeCe, "X12345678".into())]
+    );
+    // 13 caracteres: demasiado largo.
+    assert!(kinds("carné de extranjería 001234567890A").is_empty());
+    assert_eq!(
+        kinds("carné de extranjería 0012345678A"),
+        vec![(IdKind::PeCe, "0012345678A".into())]
+    );
+}
+
+#[test]
+fn carne_de_extranjeria_necesita_algun_digito() {
+    // Una palabra de 8 letras después de «CE» no es un carné.
+    assert!(kinds("CE pendiente de revisión").is_empty());
+}
+
+#[test]
 fn carne_de_extranjeria_sin_contexto_no_se_detecta() {
     assert!(kinds("número 001234567").is_empty());
 }

@@ -18,6 +18,7 @@ const CE_CONTEXT: &[&str] = &[
     "carne de identidad de extranjero",
     "carne de permiso temporal de permanencia",
     "c.e",
+    "ce",
     "cpp",
     "ptp",
 ];
@@ -61,9 +62,18 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                 })
             },
         ),
-        // No encontramos una fuente oficial con la longitud exacta del número,
-        // así que se acepta de 8 a 12 dígitos, siempre con contexto.
-        Recognizer::new(IdKind::PeCe, r"[0-9]{8,12}", CE_CONTEXT, |_, _| {
+        // Carné de extranjería: no hay un largo único ni un dígito verificador
+        // estándar. Lo habitual son 8 o 9 dígitos, pero según la información que
+        // reunió el mantenedor (pendiente de confirmar con la fuente oficial),
+        // la tabla de tipos de documento de SUNAT lo lista como alfanumérico de
+        // hasta 12 caracteres, otros registros del Estado aceptan más, y el carné
+        // de identidad de extranjero de Cancillería tiene su propia estructura.
+        // Por eso se aceptan de 8 a 12 caracteres alfanuméricos con al menos un
+        // dígito, siempre con una palabra clave cerca, y no se valida verificador.
+        Recognizer::new(IdKind::PeCe, r"[0-9A-Za-z]{8,12}", CE_CONTEXT, |_, c| {
+            if !c.chars().any(|ch| ch.is_ascii_digit()) {
+                return None;
+            }
             Some(Check {
                 checksum: false,
                 formatted: false,
