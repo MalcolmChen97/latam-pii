@@ -149,7 +149,13 @@ cargo run -p latam-pii-cli -- redact <<< "Mi DNI es 12345678"
 3. Si no lo tiene (como el DNI de 8 dígitos), solo se acepta con una palabra clave cerca, para no confundirlo con un pedido, un monto o un teléfono.
 4. La confianza parte en 0,5 y sube con el dígito verificador (+0,3), el contexto (+0,15) y el formato oficial (+0,05). Si dos hallazgos se cruzan, gana el de mayor confianza.
 
-Límites conocidos: un número mal escrito o partido en varias líneas puede pasar sin detectarse, y un número cualquiera puede coincidir por azar con un dígito verificador válido. Revisa los resultados si los usas para algo crítico.
+Límites conocidos:
+
+- Un número mal escrito, partido en varias líneas o escrito con dígitos de ancho completo (`１２３４５６７８`) puede pasar sin detectarse.
+- Un número cualquiera puede coincidir por azar con un dígito verificador válido.
+- Los documentos sin dígito verificador dependen de que haya una palabra clave cerca.
+
+Revisa los resultados si los usas para algo crítico.
 
 ## Contribuir
 
