@@ -1,0 +1,45 @@
+name: Agregar un país o documento
+description: Propón un documento de identidad que la librería todavía no reconoce.
+title: "[País] Agregar <documento> de <país>"
+labels: ["nuevo país", "good first issue"]
+body:
+  - type: input
+    id: pais
+    attributes:
+      label: País
+      placeholder: Ecuador
+    validations:
+      required: true
+  - type: input
+    id: documento
+    attributes:
+      label: Documento
+      placeholder: Cédula de identidad
+    validations:
+      required: true
+  - type: textarea
+    id: formato
+    attributes:
+      label: Formato y dígito verificador
+      description: Largo, separadores habituales y cómo se calcula el dígito verificador, si tiene.
+    validations:
+      required: true
+  - type: input
+    id: fuente
+    attributes:
+      label: Fuente oficial o implementación reconocida
+      description: Por ejemplo, la página del organismo emisor o el módulo de python-stdnum.
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Palabras que suelen aparecer cerca
+      placeholder: cédula, C.I., número de identificación
+  - type: checkboxes
+    id: datos
+    attributes:
+      label: Datos
+      options:
+        - label: No incluyo números reales de personas ni empresas.
+          required: true

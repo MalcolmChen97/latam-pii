@@ -26,7 +26,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![
         Recognizer::new(
             IdKind::PeRuc,
-            r"(?:10|15|17|20)\d{9}",
+            r"(?:10|15|17|20)[0-9]{9}",
             RUC_CONTEXT,
             |_, c| {
                 checksum::pe_ruc(c).then_some(Check {
@@ -41,7 +41,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         // validarlo, así que siempre exige contexto.
         Recognizer::new(
             IdKind::PeDni,
-            r"\d{8}(?:\s?-\s?[0-9A-Ka-k])?",
+            r"[0-9]{8}(?:\s?-\s?[0-9A-Ka-k])?",
             DNI_CONTEXT,
             |_, c| {
                 let body = &c[..8];
@@ -63,7 +63,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         ),
         // No encontramos una fuente oficial con la longitud exacta del número,
         // así que se acepta de 8 a 12 dígitos, siempre con contexto.
-        Recognizer::new(IdKind::PeCe, r"\d{8,12}", CE_CONTEXT, |_, _| {
+        Recognizer::new(IdKind::PeCe, r"[0-9]{8,12}", CE_CONTEXT, |_, _| {
             Some(Check {
                 checksum: false,
                 formatted: false,

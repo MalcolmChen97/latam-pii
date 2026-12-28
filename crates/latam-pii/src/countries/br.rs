@@ -11,7 +11,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![
         Recognizer::new(
             IdKind::BrCnpj,
-            r"[0-9A-Z]{2}\.?[0-9A-Z]{3}\.?[0-9A-Z]{3}/?[0-9A-Z]{4}-?\d{2}",
+            r"[0-9A-Z]{2}\.?[0-9A-Z]{3}\.?[0-9A-Z]{3}/?[0-9A-Z]{4}-?[0-9]{2}",
             CNPJ_CONTEXT,
             |raw, c| {
                 if !checksum::br_cnpj(c) {
@@ -29,7 +29,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         ),
         Recognizer::new(
             IdKind::BrCpf,
-            r"\d{3}\.?\d{3}\.?\d{3}-?\d{2}",
+            r"[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}",
             CPF_CONTEXT,
             |raw, c| {
                 checksum::br_cpf(c).then_some(Check {

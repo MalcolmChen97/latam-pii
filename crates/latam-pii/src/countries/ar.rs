@@ -11,7 +11,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![
         Recognizer::new(
             IdKind::ArCuit,
-            r"(?:20|23|24|27|30|33|34|50|51|55)[-\s]?\d{8}[-\s]?\d",
+            r"(?:20|23|24|27|30|33|34|50|51|55)[-\s]?[0-9]{8}[-\s]?[0-9]",
             CUIT_CONTEXT,
             |raw, c| {
                 checksum::ar_cuit(c).then_some(Check {
@@ -24,7 +24,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         // El DNI argentino no tiene dígito verificador: exige contexto.
         Recognizer::new(
             IdKind::ArDni,
-            r"\d{1,2}\.\d{3}\.\d{3}|\d{7,8}",
+            r"[0-9]{1,2}\.[0-9]{3}\.[0-9]{3}|[0-9]{7,8}",
             DNI_CONTEXT,
             |raw, _| {
                 Some(Check {
