@@ -168,3 +168,24 @@ pub fn co_nit(n: &str) -> bool {
     let expected = if s > 1 { 11 - s } else { s };
     dv.chars().next().and_then(|c| c.to_digit(10)) == Some(expected)
 }
+
+/// CUIT/CUIL de Argentina (11 dígitos).
+pub fn ar_cuit(n: &str) -> bool {
+    if n.len() != 11
+        || !matches!(
+            &n[..2],
+            "20" | "23" | "24" | "27" | "30" | "33" | "34" | "50" | "51" | "55"
+        )
+    {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    let s = weighted(&d[..10], &[5, 4, 3, 2, 7, 6, 5, 4, 3, 2]) % 11;
+    // 11 - s: 11 -> 0, 10 -> 9 (criterio de python-stdnum).
+    let expected = match 11 - s {
+        11 => 0,
+        10 => 9,
+        x => x,
+    };
+    expected == d[10]
+}
