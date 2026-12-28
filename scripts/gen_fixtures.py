@@ -18,6 +18,7 @@ from stdnum.ec import ci as ec_ci_mod
 from stdnum.ec import ruc as ec_ruc_mod
 from stdnum.mx import curp, rfc
 from stdnum.pe import cui, ruc
+from stdnum.ve import rif
 
 OUT = Path(__file__).resolve().parent.parent / "crates/latam-pii/tests/fixtures"
 rng = random.Random(20261228)
@@ -202,6 +203,17 @@ def ec():
     write("ec_ruc.csv", ruc_rows)
 
 
+def ve_rif():
+    rows = []
+    for _ in range(500):
+        body = rng.choice("VEJPG") + digits(8)
+        good = body + rif.calc_check_digit(body + "0")
+        rows.append((good, rif.is_valid(good)))
+        n = rng.choice("VEJPGX") + digits(9)
+        rows.append((n, rif.is_valid(n)))
+    write("ve_rif.csv", rows)
+
+
 if __name__ == "__main__":
     pe_ruc()
     pe_dni()
@@ -213,3 +225,4 @@ if __name__ == "__main__":
     ar_cuit()
     cl_rut()
     ec()
+    ve_rif()

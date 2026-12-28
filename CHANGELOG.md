@@ -5,7 +5,7 @@
 ### Agregado
 - Núcleo de detección con validación de dígito verificador, palabras de contexto y confianza.
 - Ocultar con marcadores reversibles (`[PE_DNI_1]`), etiqueta o máscara, y restaurar la respuesta del modelo.
-- Documentos: Perú (RUC, DNI, carné de extranjería), Brasil (CPF, CNPJ también alfanumérico), México (CURP, RFC), Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI), Chile (RUT/RUN) y Ecuador (cédula, RUC).
+- Documentos: Perú (RUC, DNI, carné de extranjería), Brasil (CPF, CNPJ también alfanumérico), México (CURP, RFC), Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI), Chile (RUT/RUN), Ecuador (cédula, RUC) y Venezuela (RIF, cédula).
 - Comando de consola `latam-pii` (detect, redact, restore, kinds).
 - Paquete de Python (PyO3) y de JavaScript (WebAssembly).
 - Reconocedor para Microsoft Presidio (`latam_pii.presidio.LatamPiiRecognizer`).

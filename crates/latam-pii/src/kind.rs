@@ -22,6 +22,8 @@ pub enum Country {
     MX,
     /// Perú / Peru
     PE,
+    /// Venezuela
+    VE,
 }
 
 impl Country {
@@ -34,6 +36,7 @@ impl Country {
         Country::AR,
         Country::CL,
         Country::EC,
+        Country::VE,
         Country::BR,
     ];
 
@@ -47,6 +50,7 @@ impl Country {
             Country::EC => "EC",
             Country::MX => "MX",
             Country::PE => "PE",
+            Country::VE => "VE",
         }
     }
 
@@ -68,6 +72,7 @@ impl Country {
             Country::EC => &[IdKind::EcRuc, IdKind::EcCi],
             Country::MX => &[IdKind::MxCurp, IdKind::MxRfc],
             Country::PE => &[IdKind::PeRuc, IdKind::PeDni, IdKind::PeCe],
+            Country::VE => &[IdKind::VeRif, IdKind::VeCi],
         }
     }
 }
@@ -125,6 +130,12 @@ pub enum IdKind {
     /// Perú: carné de extranjería. Requiere contexto.
     #[cfg_attr(feature = "serde", serde(rename = "PE_CE"))]
     PeCe,
+    /// Venezuela: RIF (letra V, E, J, P o G, 8 dígitos y dígito verificador).
+    #[cfg_attr(feature = "serde", serde(rename = "VE_RIF"))]
+    VeRif,
+    /// Venezuela: cédula de identidad (V o E y hasta 8 dígitos, sin verificador).
+    #[cfg_attr(feature = "serde", serde(rename = "VE_CI"))]
+    VeCi,
 }
 
 impl IdKind {
@@ -145,6 +156,8 @@ impl IdKind {
             IdKind::PeDni => "PE_DNI",
             IdKind::PeRuc => "PE_RUC",
             IdKind::PeCe => "PE_CE",
+            IdKind::VeRif => "VE_RIF",
+            IdKind::VeCi => "VE_CI",
         }
     }
 
@@ -168,6 +181,7 @@ impl IdKind {
             IdKind::EcCi | IdKind::EcRuc => Country::EC,
             IdKind::MxCurp | IdKind::MxRfc => Country::MX,
             IdKind::PeDni | IdKind::PeRuc | IdKind::PeCe => Country::PE,
+            IdKind::VeRif | IdKind::VeCi => Country::VE,
         }
     }
 
@@ -188,6 +202,8 @@ impl IdKind {
             IdKind::PeDni => "DNI (Perú)",
             IdKind::PeRuc => "RUC (Perú)",
             IdKind::PeCe => "Carné de extranjería (Perú)",
+            IdKind::VeRif => "RIF (Venezuela)",
+            IdKind::VeCi => "Cédula de identidad (Venezuela)",
         }
     }
 }
@@ -205,7 +221,7 @@ mod tests {
     #[test]
     fn all_incluye_cada_pais_y_sus_tipos() {
         // Si agregas un país, súmalo aquí y en `Country::ALL`.
-        for code in ["AR", "BR", "CL", "CO", "EC", "MX", "PE"] {
+        for code in ["AR", "BR", "CL", "CO", "EC", "MX", "PE", "VE"] {
             let c =
                 Country::from_code(code).unwrap_or_else(|| panic!("{code} falta en Country::ALL"));
             assert_eq!(c.code(), code);
@@ -214,7 +230,7 @@ mod tests {
                 assert!(k.code().starts_with(code), "{k}");
             }
         }
-        assert_eq!(Country::ALL.len(), 7);
+        assert_eq!(Country::ALL.len(), 8);
         assert_eq!(IdKind::from_code("pe_ruc"), Some(IdKind::PeRuc));
         assert_eq!(IdKind::from_code("XX_YY"), None);
     }

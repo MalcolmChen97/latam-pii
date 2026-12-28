@@ -261,3 +261,27 @@ pub fn ec_ruc(n: &str) -> bool {
         _ => false,
     }
 }
+
+/// RIF de Venezuela: letra de tipo (V, E, J, P, G), 8 dígitos y verificador.
+pub fn ve_rif(n: &str) -> bool {
+    if n.len() != 10 {
+        return false;
+    }
+    let base = match n.as_bytes()[0] {
+        b'V' => 4,
+        b'E' => 8,
+        b'J' => 12,
+        b'P' => 16,
+        b'G' => 20,
+        _ => return false,
+    };
+    let Some(d) = digits(&n[1..]) else {
+        return false;
+    };
+    let c = (base + weighted(&d[..8], &[3, 2, 7, 6, 5, 4, 3, 2])) % 11;
+    let expected = match c {
+        0 | 1 => 0,
+        x => 11 - x,
+    };
+    d[8] == expected
+}
