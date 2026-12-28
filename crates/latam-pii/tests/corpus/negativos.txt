@@ -21,3 +21,11 @@ Llámame al +51 976 543 210 o al (076) 36 4512, de lunes a viernes.
 El código postal de Cajamarca es 06001 y el ubigeo 060101.
 ---
 Run the job 12345678 again after the deploy, then check run 87654321.
+---
+Adjunto el documento factura F0012345 para su revisión.
+---
+Por favor ver doc INV20240001 en la carpeta compartida.
+---
+Documento: expediente 2024123456, estado en trámite.
+---
+Revisa el documento 1234567 del archivo.

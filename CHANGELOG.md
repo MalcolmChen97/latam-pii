@@ -16,7 +16,7 @@
 ### Corregido (revisión de diciembre de 2026)
 - Un número que fallaba la validación ya no tapaba a uno válido que empezaba en la misma posición.
 - Números con espacios y palabra clave pegada al número (`DNI:12345678`).
-- Palabras genéricas («documento», «identificación») sirven de contexto.
+- Palabras genéricas («documento», «identificación») sirven de contexto, solo justo antes del número y no para el carné de extranjería, la cédula colombiana ni el DNI argentino.
 - Una palabra clave ya no alcanza a otro número que está más lejos, y las siglas ambiguas solo cuentan en mayúsculas.
 - RUC peruano con guiones (`20-12345678-6`).
 - Un RUT chileno no puede empezar con cero.
