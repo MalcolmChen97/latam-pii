@@ -1,0 +1,20 @@
+[package]
+name = "latam-pii-js"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Detect and redact Latin American ID numbers before sending text to an AI model (WebAssembly build of latam-pii)."
+repository = "https://github.com/roimerbautista/latam-pii"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+latam-pii = { path = "../../crates/latam-pii", features = ["serde"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde-wasm-bindgen = "0.6.5"
+serde_json = "1.0.157"
+wasm-bindgen = "0.2.131"
+
+[workspace]

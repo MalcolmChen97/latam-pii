@@ -104,6 +104,18 @@ print(r.vault.restore("DNI [PE_DNI_1] listo"))  # DNI 12345678 listo
 
 En Python las posiciones (`start`, `end`) están en caracteres. Más en [bindings/python](bindings/python/README.md).
 
+### Desde JavaScript (WebAssembly)
+
+```js
+const { Detector } = require("./bindings/js/pkg-node/latam_pii.js"); // tras compilar con wasm-pack
+
+const r = new Detector({ countries: ["PE"] }).redact("Mi DNI es 12345678");
+console.log(r.text);                                  // Mi DNI es [PE_DNI_1]
+console.log(r.vault.restore("DNI [PE_DNI_1] listo"));  // DNI 12345678 listo
+```
+
+En JavaScript las posiciones están en unidades UTF-16. Cómo compilarlo, en [bindings/js](bindings/js/README.md).
+
 ### Desde la consola
 
 ```bash
@@ -190,6 +202,8 @@ let r = detector.redact("Cliente con DNI 12345678, RUC 20123456786.");
 assert_eq!(r.text, "Cliente con DNI [PE_DNI_1], RUC [PE_RUC_1].");
 assert_eq!(r.vault.restore("RUC [PE_RUC_1]"), "RUC 20123456786");
 ```
+
+JavaScript: build the WebAssembly package with `wasm-pack` in `bindings/js` (see [its README](bindings/js/README.md)); offsets are UTF-16 based.
 
 Python: build it with `maturin develop` in `bindings/python` (see [its README](bindings/python/README.md)); offsets are character based.
 

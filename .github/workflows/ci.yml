@@ -51,3 +51,30 @@ jobs:
           pip install maturin pytest
           maturin develop
           pytest -q tests
+
+  javascript:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bindings/js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bindings/js
+      - name: Formato y clippy
+        run: |
+          cargo fmt -- --check
+          cargo clippy --target wasm32-unknown-unknown -- -D warnings
+      - name: Compilar y probar
+        run: |
+          npm install -g wasm-pack
+          wasm-pack build --target nodejs --out-dir pkg-node --out-name latam_pii
+          node --test test/latam_pii.test.mjs
