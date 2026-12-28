@@ -6,6 +6,7 @@ use regex::Regex;
 
 use crate::kind::{Country, IdKind};
 
+mod br;
 mod pe;
 
 /// Resultado de validar un candidato.
@@ -48,6 +49,7 @@ impl Recognizer {
 /// Reconocedores de un país, en orden de prioridad.
 pub(crate) fn recognizers_for(country: Country) -> Vec<Recognizer> {
     match country {
+        Country::BR => br::recognizers(),
         Country::PE => pe::recognizers(),
     }
 }

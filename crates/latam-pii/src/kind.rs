@@ -8,6 +8,8 @@ use std::fmt;
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum Country {
+    /// Brasil / Brazil
+    BR,
     /// Perú / Peru
     PE,
 }
@@ -15,11 +17,12 @@ pub enum Country {
 impl Country {
     /// Todos los países soportados, en orden de prioridad por defecto.
     /// All supported countries, in default priority order.
-    pub const ALL: &'static [Country] = &[Country::PE];
+    pub const ALL: &'static [Country] = &[Country::PE, Country::BR];
 
     /// Código ISO 3166-1 alfa-2. / ISO 3166-1 alpha-2 code.
     pub fn code(self) -> &'static str {
         match self {
+            Country::BR => "BR",
             Country::PE => "PE",
         }
     }
@@ -35,6 +38,7 @@ impl Country {
     /// Tipos de documento de este país. / Document kinds of this country.
     pub fn kinds(self) -> &'static [IdKind] {
         match self {
+            Country::BR => &[IdKind::BrCnpj, IdKind::BrCpf],
             Country::PE => &[IdKind::PeRuc, IdKind::PeDni, IdKind::PeCe],
         }
     }
@@ -51,6 +55,12 @@ impl fmt::Display for Country {
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[non_exhaustive]
 pub enum IdKind {
+    /// Brasil: CPF (11 dígitos con dos dígitos verificadores).
+    #[cfg_attr(feature = "serde", serde(rename = "BR_CPF"))]
+    BrCpf,
+    /// Brasil: CNPJ (14 caracteres, numérico o alfanumérico).
+    #[cfg_attr(feature = "serde", serde(rename = "BR_CNPJ"))]
+    BrCnpj,
     /// Perú: DNI (8 dígitos, con o sin carácter verificador). Requiere contexto.
     #[cfg_attr(feature = "serde", serde(rename = "PE_DNI"))]
     PeDni,
@@ -66,6 +76,8 @@ impl IdKind {
     /// Código estable, por ejemplo `PE_RUC`. / Stable code, e.g. `PE_RUC`.
     pub fn code(self) -> &'static str {
         match self {
+            IdKind::BrCpf => "BR_CPF",
+            IdKind::BrCnpj => "BR_CNPJ",
             IdKind::PeDni => "PE_DNI",
             IdKind::PeRuc => "PE_RUC",
             IdKind::PeCe => "PE_CE",
@@ -75,6 +87,7 @@ impl IdKind {
     /// País del documento. / Country of the document.
     pub fn country(self) -> Country {
         match self {
+            IdKind::BrCpf | IdKind::BrCnpj => Country::BR,
             IdKind::PeDni | IdKind::PeRuc | IdKind::PeCe => Country::PE,
         }
     }
@@ -82,6 +95,8 @@ impl IdKind {
     /// Nombre legible en español. / Human readable name in Spanish.
     pub fn name_es(self) -> &'static str {
         match self {
+            IdKind::BrCpf => "CPF (Brasil)",
+            IdKind::BrCnpj => "CNPJ (Brasil)",
             IdKind::PeDni => "DNI (Perú)",
             IdKind::PeRuc => "RUC (Perú)",
             IdKind::PeCe => "Carné de extranjería (Perú)",

@@ -10,6 +10,7 @@ conocidas; se usan solo para comparar el algoritmo de dígito verificador.
 import random
 from pathlib import Path
 
+from stdnum.br import cnpj, cpf
 from stdnum.pe import cui, ruc
 
 OUT = Path(__file__).resolve().parent.parent / "crates/latam-pii/tests/fixtures"
@@ -51,6 +52,35 @@ def pe_dni():
     write("pe_dni.csv", rows)
 
 
+def br_cpf():
+    rows = []
+    for _ in range(500):
+        n = digits(11)
+        rows.append((n, cpf.is_valid(n)))
+        body = digits(9)
+        rows.append((body + cpf._calc_check_digits(body), True))
+    write("br_cpf.csv", rows)
+
+
+def br_cnpj():
+    rows = []
+    alnum = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    for _ in range(500):
+        n = digits(14)
+        rows.append((n, cnpj.is_valid(n)))
+        body = digits(12)
+        rows.append((body + cnpj.calc_check_digits(body), True))
+        # CNPJ alfanumérico (desde julio de 2026).
+        body = "".join(rng.choice(alnum) for _ in range(12))
+        good = body + cnpj.calc_check_digits(body)
+        rows.append((good, cnpj.is_valid(good)))
+        bad = good[:-1] + str((int(good[-1]) + 1) % 10)
+        rows.append((bad, cnpj.is_valid(bad)))
+    write("br_cnpj.csv", rows)
+
+
 if __name__ == "__main__":
     pe_ruc()
     pe_dni()
+    br_cpf()
+    br_cnpj()

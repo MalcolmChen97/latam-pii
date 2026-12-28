@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión en desarrollo. Por ahora cubre **Perú**; los demás países se agregan uno por uno. Todavía no está publicada en crates.io.
+> **Estado:** primera versión en desarrollo. Por ahora cubre **Perú** y **Brasil**; los demás países se agregan uno por uno. Todavía no está publicada en crates.io.
 
 ## Por qué
 
@@ -22,8 +22,10 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `PE_RUC` | RUC de Perú (prefijos 10, 15, 17 y 20) | Dígito verificador. Se detecta sin contexto. |
 | `PE_DNI` | DNI de Perú (8 dígitos, con o sin carácter verificador) | Necesita una palabra clave cerca («DNI», «documento de identidad»…). Si trae el carácter verificador (`12345678-1` o `12345678-E`), también se comprueba. |
 | `PE_CE` | Carné de extranjería de Perú | Necesita una palabra clave cerca («carné de extranjería», «CPP», «PTP»…). |
+| `BR_CPF` | CPF de Brasil | Dos dígitos verificadores. Se detecta sin contexto. |
+| `BR_CNPJ` | CNPJ de Brasil, también el alfanumérico que se emite desde julio de 2026 | Dos dígitos verificadores. El alfanumérico sin puntos ni barra necesita contexto («CNPJ»). |
 
-Próximos países, en este orden: Brasil (CPF, CNPJ), México (CURP, RFC), Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI) y Chile (RUT).
+Próximos países, en este orden: México (CURP, RFC), Colombia (NIT, cédula), Argentina (CUIT/CUIL, DNI) y Chile (RUT).
 
 ## Cómo se usa
 
@@ -121,7 +123,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version in development. It currently covers **Peru**; other countries are added one at a time. Not yet published on crates.io.
+> **Status:** first version in development. It currently covers **Peru** and **Brazil**; other countries are added one at a time. Not yet published on crates.io.
 
 ### Why
 
@@ -134,6 +136,8 @@ The most used open source PII tools (such as Microsoft Presidio) ship recognizer
 | `PE_RUC` | Peru RUC (tax ID, prefixes 10, 15, 17, 20) | Check digit. Detected without context. |
 | `PE_DNI` | Peru DNI (national ID, 8 digits, optional check character) | Requires a nearby keyword ("DNI", "documento de identidad"…). The check character is verified when present. |
 | `PE_CE` | Peru foreigner ID card (carné de extranjería) | Requires a nearby keyword. |
+| `BR_CPF` | Brazil CPF | Two check digits. Detected without context. |
+| `BR_CNPJ` | Brazil CNPJ, including the alphanumeric format issued since July 2026 | Two check digits. Unformatted alphanumeric values require context. |
 
 ### Usage
 
