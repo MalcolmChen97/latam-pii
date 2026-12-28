@@ -20,3 +20,5 @@
 [12:00] Tomás: te paso mi cuil {{AR_CUIT:33-25211179-9}}
 ---
 [16:47] Fran: mi rut es {{CL_RUT:1.480.715-2}}
+---
+[11:20] Paola: mi tel +51 987 654 321, DNI {{PE_DNI:45 678 912}}

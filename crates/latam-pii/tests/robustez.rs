@@ -241,3 +241,20 @@ fn texto_grande_en_tiempo_razonable() {
     // Límite holgado para que no falle en máquinas lentas de CI en modo debug.
     assert!(tiempo.as_secs() < 60, "tardó {tiempo:?}");
 }
+
+#[test]
+fn numeros_con_espacios_no_cortan_telefonos_ni_tarjetas() {
+    let d = Detector::new();
+    assert_eq!(
+        d.redact("Tel +51 987 654 321, DNI 45 678 912").text,
+        "Tel +51 987 654 321, DNI [PE_DNI_1]"
+    );
+    assert!(d
+        .detect("tarjeta 4111 1111 1111 1111 segun documento")
+        .is_empty());
+    // Un grupo corto al lado sí se permite.
+    assert_eq!(
+        d.redact("DNI 45 678 912 21 años").text,
+        "DNI [PE_DNI_1] 21 años"
+    );
+}

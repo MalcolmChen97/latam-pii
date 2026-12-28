@@ -56,6 +56,25 @@ pub(crate) fn boundary_after(text: &str, end: usize) -> bool {
     }
 }
 
+/// Justo antes o justo después de `start..end` hay otro grupo de 3 dígitos o más
+/// separado por un espacio, como pasa dentro de un teléfono o una tarjeta. Un
+/// grupo de 1 o 2 dígitos («21 años», «12/03») no cuenta.
+pub(crate) fn spaced_group_around(text: &str, start: usize, end: usize) -> bool {
+    let after = &text[end..];
+    if let Some(rest) = after.strip_prefix(' ') {
+        if rest.bytes().take_while(u8::is_ascii_digit).count() >= 3 {
+            return true;
+        }
+    }
+    let before = &text[..start];
+    if let Some(rest) = before.strip_suffix(' ') {
+        if rest.bytes().rev().take_while(u8::is_ascii_digit).count() >= 3 {
+            return true;
+        }
+    }
+    false
+}
+
 /// El número viene pegado a una de sus palabras clave, como en `DNI12345678`:
 /// las letras justo antes de `start` forman exactamente una palabra clave.
 pub(crate) fn glued_keyword(text: &str, start: usize, keywords: &[&str]) -> bool {

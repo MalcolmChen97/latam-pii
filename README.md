@@ -160,7 +160,7 @@ Sobre las palabras clave:
 - Además de las de cada documento, sirven «documento», «identificación» e «identidad», pero solo justo antes del número (`Nro. de documento: 12345678`): en «el documento factura F0012345» no cuentan. No valen para el carné de extranjería, la cédula colombiana ni el DNI argentino, que aceptan códigos demasiado comunes.
 - Las siglas cortas y ambiguas («CC», «CI», «CE», «RUN», «CDI») solo cuentan en mayúsculas: «150 cc» o «run the job» no son contexto.
 - También vale la palabra pegada al número (`DNI:12345678`, `RUC20123456786`).
-- Los números escritos con espacios (`50 690 972`, como en un dictado o una foto) se aceptan si hay una palabra clave cerca.
+- Los números escritos con espacios (`50 690 972`, como en un dictado o una foto) se aceptan si hay una palabra clave cerca y no son un trozo de otro número más largo: en `+51 987 654 321` o en una tarjeta `4111 1111 1111 1111` no se busca un DNI.
 
 ### Cómo se mide
 
