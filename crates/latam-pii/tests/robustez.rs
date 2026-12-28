@@ -1,6 +1,6 @@
 //! Casos difíciles: textos sin documentos, caracteres raros y entradas grandes.
 
-use latam_pii::{Detector, Style};
+use latam_pii::{Detector, IdKind, Style};
 
 #[test]
 fn texto_comun_sin_documentos_no_da_falsos_positivos() {
@@ -51,6 +51,36 @@ fn siglas_ambiguas_en_minusculas_no_son_contexto() {
     assert_eq!(d.detect("CC 80123456").len(), 1);
     assert_eq!(d.detect("CE 001234567").len(), 1);
     assert_eq!(d.detect("RUN 12345678-5").len(), 1);
+}
+
+#[test]
+fn numeros_con_espacios_o_pegados_a_la_palabra_clave() {
+    let d = Detector::new();
+    for (t, kind, text) in [
+        ("dni: 12 345 678", IdKind::PeDni, "12 345 678"),
+        ("DNI 1234 5678", IdKind::PeDni, "1234 5678"),
+        ("cpf 529 982 247 25", IdKind::BrCpf, "529 982 247 25"),
+        ("RUC 20 1234 5678 6", IdKind::PeRuc, "20 1234 5678 6"),
+        ("DNI12345678", IdKind::PeDni, "12345678"),
+        ("mi ruc20123456786", IdKind::PeRuc, "20123456786"),
+        ("cédula 80 123 456", IdKind::CoCc, "80 123 456"),
+    ] {
+        let f = d.detect(t);
+        assert_eq!(f.len(), 1, "{t}: {f:?}");
+        assert_eq!((f[0].kind, f[0].text.as_str()), (kind, text), "{t}");
+    }
+}
+
+#[test]
+fn con_espacios_y_sin_contexto_no_se_detecta() {
+    let d = Detector::new();
+    for t in [
+        "llama al 529 982 247 25",
+        "código 20 1234 5678 6",
+        "ABC12345678",
+    ] {
+        assert!(d.detect(t).is_empty(), "{t}");
+    }
 }
 
 #[test]

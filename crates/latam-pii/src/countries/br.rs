@@ -29,13 +29,14 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         ),
         Recognizer::new(
             IdKind::BrCpf,
-            r"[0-9]{3}\.?[0-9]{3}\.?[0-9]{3}-?[0-9]{2}",
+            r"[0-9]{3}[. ]?[0-9]{3}[. ]?[0-9]{3}[- ]?[0-9]{2}",
             CPF_CONTEXT,
             |raw, c| {
                 checksum::br_cpf(c).then_some(Check {
                     checksum: true,
                     formatted: raw.contains('.') && raw.contains('-'),
-                    needs_context: false,
+                    // Con espacios puede ser un teléfono o un código: se pide contexto.
+                    needs_context: raw.contains(' '),
                 })
             },
         ),

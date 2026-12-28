@@ -31,24 +31,58 @@ fn is_word(c: char) -> bool {
 
 /// Comprueba que el tramo `start..end` no esté pegado a otras letras o dígitos,
 /// ni sea parte de un número más largo con separadores (por ejemplo `1.234.567.890`).
+#[cfg(test)]
 pub(crate) fn has_boundaries(text: &str, start: usize, end: usize) -> bool {
+    boundary_before(text, start) && boundary_after(text, end)
+}
+
+/// No hay una letra o un dígito pegado justo antes de `start`.
+pub(crate) fn boundary_before(text: &str, start: usize) -> bool {
     let mut before = text[..start].chars().rev();
     match before.next() {
-        Some(c) if is_word(c) => return false,
-        Some('.' | '-' | '/' | ',') if before.next().is_some_and(|d| d.is_ascii_digit()) => {
-            return false
-        }
-        _ => {}
+        Some(c) if is_word(c) => false,
+        Some('.' | '-' | '/' | ',') => !before.next().is_some_and(|d| d.is_ascii_digit()),
+        _ => true,
     }
+}
+
+/// No hay una letra o un dígito pegado justo después de `end`.
+pub(crate) fn boundary_after(text: &str, end: usize) -> bool {
     let mut after = text[end..].chars();
     match after.next() {
-        Some(c) if is_word(c) => return false,
-        Some('.' | '-' | '/' | ',') if after.next().is_some_and(|d| d.is_ascii_digit()) => {
-            return false
-        }
-        _ => {}
+        Some(c) if is_word(c) => false,
+        Some('.' | '-' | '/' | ',') => !after.next().is_some_and(|d| d.is_ascii_digit()),
+        _ => true,
     }
-    true
+}
+
+/// El número viene pegado a una de sus palabras clave, como en `DNI12345678`:
+/// las letras justo antes de `start` forman exactamente una palabra clave.
+pub(crate) fn glued_keyword(text: &str, start: usize, keywords: &[&str]) -> bool {
+    let word: String = {
+        let rev: Vec<char> = text[..start]
+            .chars()
+            .rev()
+            .take_while(|c| c.is_alphabetic())
+            .collect();
+        rev.into_iter().rev().collect()
+    };
+    if word.is_empty() {
+        return false;
+    }
+    // La palabra debe empezar en un límite (no ser el final de otra más larga).
+    let word_start = start - word.len();
+    if text[..word_start].chars().next_back().is_some_and(is_word) {
+        return false;
+    }
+    let folded = fold(&word);
+    keywords.iter().any(|k| {
+        if k.bytes().any(|c| c.is_ascii_uppercase()) {
+            word == *k
+        } else {
+            folded == *k
+        }
+    })
 }
 
 /// Tamaño de la ventana de contexto antes del número, en caracteres.
@@ -153,6 +187,15 @@ mod tests {
     fn siglas_en_mayusculas_distinguen_mayusculas() {
         assert!(has_context("CC 80123456", 3, 11, &["CC"]));
         assert!(!has_context("150 cc 80123456", 7, 15, &["CC"]));
+    }
+
+    #[test]
+    fn palabra_clave_pegada() {
+        assert!(glued_keyword("DNI12345678", 3, &["dni"]));
+        assert!(glued_keyword("mi dni12345678", 6, &["dni"]));
+        assert!(!glued_keyword("ADNI12345678", 4, &["dni"]));
+        assert!(!glued_keyword("ABC12345678", 3, &["dni"]));
+        assert!(!glued_keyword("cc12345678", 2, &["CC"]));
     }
 
     #[test]

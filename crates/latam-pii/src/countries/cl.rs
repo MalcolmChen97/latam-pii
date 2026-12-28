@@ -15,7 +15,7 @@ const RUT_CONTEXT: &[&str] = &[
 pub(super) fn recognizers() -> Vec<Recognizer> {
     vec![Recognizer::new(
         IdKind::ClRut,
-        r"[0-9]{1,2}\.[0-9]{3}\.[0-9]{3}\s?-\s?[0-9Kk]|[0-9]{7,8}-[0-9Kk]|[0-9]{7,8}[Kk]|[0-9]{8,9}",
+        r"[0-9]{1,2}[. ][0-9]{3}[. ][0-9]{3}\s?-\s?[0-9Kk]|[0-9]{7,8}-[0-9Kk]|[0-9]{7,8}[Kk]|[0-9]{8,9}",
         RUT_CONTEXT,
         |raw, c| {
             if !checksum::cl_rut(c) {
@@ -23,7 +23,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
             }
             // Sin guion, un número de 8 o 9 dígitos pasa por azar 1 de cada 11
             // veces: en ese caso se pide contexto.
-            let formatted = raw.contains('-');
+            let formatted = raw.contains('-') && !raw.contains(' ');
             Some(Check {
                 checksum: true,
                 formatted,

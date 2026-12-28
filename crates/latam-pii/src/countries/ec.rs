@@ -23,7 +23,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                 needs_context: false,
             })
         }),
-        Recognizer::new(IdKind::EcCi, r"[0-9]{9}-?[0-9]", CI_CONTEXT, |raw, c| {
+        Recognizer::new(IdKind::EcCi, r"[0-9]{9}[- ]?[0-9]", CI_CONTEXT, |raw, c| {
             if !checksum::ec_ci(c) {
                 return None;
             }
