@@ -22,6 +22,15 @@ fn texto_comun_sin_documentos_no_da_falsos_positivos() {
 }
 
 #[test]
+fn la_palabra_clave_no_alcanza_a_otros_numeros() {
+    let d = Detector::new();
+    let r = d.redact("DNI 12345678 y pedido 87654321 por S/ 45000000");
+    assert_eq!(r.text, "DNI [PE_DNI_1] y pedido 87654321 por S/ 45000000");
+    let r = d.redact("Cédula 80123456, factura 99887766");
+    assert_eq!(r.text, "Cédula [CO_CC_1], factura 99887766");
+}
+
+#[test]
 fn texto_que_ya_trae_un_marcador_no_se_confunde_al_restaurar() {
     let original = "El cliente escribió [PE_DNI_1] en el formulario y su DNI es 12345678.";
     let r = Detector::new().redact(original);

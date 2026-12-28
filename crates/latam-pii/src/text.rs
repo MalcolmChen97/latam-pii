@@ -58,39 +58,59 @@ const AFTER: usize = 24;
 
 /// Busca alguna palabra clave cerca del tramo `start..end`.
 /// Las palabras clave deben venir ya normalizadas con [`fold`].
+///
+/// La palabra clave solo cuenta para el número más cercano: si entre ella y el
+/// tramo hay otro dígito, no se usa. Así en `DNI 12345678 y pedido 87654321`
+/// el pedido no se toma como DNI.
 pub(crate) fn has_context(text: &str, start: usize, end: usize, keywords: &[&str]) -> bool {
     if keywords.is_empty() {
         return false;
     }
     let before: String = {
         let rev: Vec<char> = text[..start].chars().rev().take(BEFORE).collect();
-        rev.into_iter().rev().collect()
+        fold(&rev.into_iter().rev().collect::<String>())
     };
-    let after: String = text[end..].chars().take(AFTER).collect();
-    let window = fold(&format!("{before} {after}"));
-    keywords.iter().any(|k| contains_word(&window, k))
+    let after = fold(&text[end..].chars().take(AFTER).collect::<String>());
+    keywords.iter().any(|k| {
+        word_positions(&before, k).any(|(_, e)| !has_digit(&before[e..]))
+            || word_positions(&after, k).any(|(s, _)| !has_digit(&after[..s]))
+    })
 }
 
-/// `haystack` contiene `needle` como palabra completa.
-fn contains_word(haystack: &str, needle: &str) -> bool {
+fn has_digit(s: &str) -> bool {
+    s.bytes().any(|b| b.is_ascii_digit())
+}
+
+/// Posiciones (inicio, fin) de `needle` como palabra completa dentro de `haystack`.
+fn word_positions<'a>(
+    haystack: &'a str,
+    needle: &'a str,
+) -> impl Iterator<Item = (usize, usize)> + 'a {
     let mut from = 0;
-    while let Some(pos) = haystack[from..].find(needle) {
-        let s = from + pos;
-        let e = s + needle.len();
-        let ok_before = haystack[..s]
-            .chars()
-            .next_back()
-            .map_or(true, |c| !c.is_alphanumeric());
-        let ok_after = haystack[e..]
-            .chars()
-            .next()
-            .map_or(true, |c| !c.is_alphanumeric());
-        if ok_before && ok_after {
-            return true;
+    std::iter::from_fn(move || {
+        while let Some(pos) = haystack.get(from..)?.find(needle) {
+            let s = from + pos;
+            let e = s + needle.len();
+            from = s + haystack[s..].chars().next().map_or(1, char::len_utf8);
+            let ok_before = haystack[..s]
+                .chars()
+                .next_back()
+                .map_or(true, |c| !c.is_alphanumeric());
+            let ok_after = haystack[e..]
+                .chars()
+                .next()
+                .map_or(true, |c| !c.is_alphanumeric());
+            if ok_before && ok_after {
+                return Some((s, e));
+            }
         }
-        from = s + haystack[s..].chars().next().map_or(1, char::len_utf8);
-    }
-    false
+        None
+    })
+}
+
+#[cfg(test)]
+fn contains_word(haystack: &str, needle: &str) -> bool {
+    word_positions(haystack, needle).next().is_some()
 }
 
 #[cfg(test)]
@@ -107,6 +127,15 @@ mod tests {
         assert!(contains_word("mi dni es", "dni"));
         assert!(!contains_word("admnistrador", "dni"));
         assert!(contains_word("cpf:", "cpf"));
+    }
+
+    #[test]
+    fn contexto_solo_para_el_numero_mas_cercano() {
+        let t = "DNI 12345678 y pedido 87654321";
+        assert!(has_context(t, 4, 12, &["dni"]));
+        assert!(!has_context(t, 22, 30, &["dni"]));
+        let t = "12345678 (DNI) y 87654321";
+        assert!(has_context(t, 0, 8, &["dni"]));
     }
 
     #[test]
