@@ -21,7 +21,7 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 |---|---|---|
 | `PE_RUC` | RUC de Perú (prefijos 10, 15, 17 y 20) | Dígito verificador. Se detecta sin contexto. |
 | `PE_DNI` | DNI de Perú (8 dígitos, con o sin carácter verificador) | Necesita una palabra clave cerca («DNI», «documento de identidad»…). Si trae el carácter verificador (`12345678-1` o `12345678-E`), también se comprueba. |
-| `PE_CE` | Carné de extranjería de Perú | Necesita una palabra clave cerca («carné de extranjería», «CPP», «PTP»…). |
+| `PE_CE` | Carné de extranjería de Perú (8 a 12 caracteres, puede tener letras) | Necesita una palabra clave cerca («CE», «carné de extranjería», «CPP», «PTP»…). No tiene un dígito verificador estándar. |
 | `BR_CPF` | CPF de Brasil | Dos dígitos verificadores. Se detecta sin contexto. |
 | `BR_CNPJ` | CNPJ de Brasil, también el alfanumérico que se emite desde julio de 2026 | Dos dígitos verificadores. El alfanumérico sin puntos ni barra necesita contexto («CNPJ»). |
 | `MX_CURP` | CURP de México | Fecha, sexo, entidad y dígito verificador. Se detecta sin contexto. |
