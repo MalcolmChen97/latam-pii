@@ -143,6 +143,11 @@ impl Detector {
             return None;
         }
         let raw = &input[start..end];
+        // Un número escrito con espacios no puede ser un trozo de otro más largo
+        // (un teléfono o una tarjeta): «+51 987 654 321» no tiene un DNI dentro.
+        if raw.contains(' ') && text::spaced_group_around(input, start, end) {
+            return None;
+        }
         let normalized = text::compact(raw);
         let check = (rec.check)(raw, &normalized)?;
         let has_context = glued
