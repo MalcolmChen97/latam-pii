@@ -95,7 +95,7 @@ impl Recognizer {
             // estos dos últimos sí les sirve una frase inequívoca.
             generic: match kind {
                 IdKind::PeCe => Generic::No,
-                IdKind::CoCc | IdKind::ArDni => Generic::Phrase,
+                IdKind::CoCc | IdKind::ArDni | IdKind::UyCi => Generic::Phrase,
                 _ => Generic::Word,
             },
             check,
