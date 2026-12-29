@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión (0.1.0). Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** y **Uruguay**.
+> **Estado:** primera versión (0.1.1). Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** y **Uruguay**.
 
 ## Por qué
 
@@ -97,10 +97,7 @@ El `vault` guarda los valores originales: contiene datos personales, así que gu
 ### Desde Python
 
 ```bash
-pip install maturin
-git clone https://github.com/roimerbautista/latam-pii
-cd latam-pii/bindings/python
-maturin develop   # dentro de un entorno virtual
+pip install latam-pii
 ```
 
 ```python
@@ -115,15 +112,19 @@ En Python las posiciones (`start`, `end`) están en caracteres. Si ya usas Micro
 
 ### Desde JavaScript (WebAssembly)
 
+```bash
+npm install latam-pii
+```
+
 ```js
-const { Detector } = require("./bindings/js/pkg-node/latam_pii.js"); // tras compilar con wasm-pack
+import { Detector } from "latam-pii";
 
 const r = new Detector({ countries: ["PE"] }).redact("Mi DNI es 12345678");
 console.log(r.text);                                  // Mi DNI es [PE_DNI_1]
 console.log(r.vault.restore("DNI [PE_DNI_1] listo"));  // DNI 12345678 listo
 ```
 
-En JavaScript las posiciones están en unidades UTF-16. Cómo compilarlo, en [bindings/js](bindings/js/README.md).
+Funciona con `import` y con `require()` en Node 20 o superior, y en navegadores con cualquier bundler. En JavaScript las posiciones están en unidades UTF-16. Más detalles y cómo compilarlo, en [bindings/js](bindings/js/README.md).
 
 ### Desde la consola
 
@@ -200,7 +201,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version (0.1.0). It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** and **Uruguay**.
+> **Status:** first version (0.1.1). It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** and **Uruguay**.
 
 ### Why
 
@@ -246,9 +247,9 @@ assert_eq!(r.text, "Cliente con DNI [PE_DNI_1], RUC [PE_RUC_1].");
 assert_eq!(r.vault.restore("RUC [PE_RUC_1]"), "RUC 20123456786");
 ```
 
-JavaScript: build the WebAssembly package with `wasm-pack` in `bindings/js` (see [its README](bindings/js/README.md)); offsets are UTF-16 based.
+JavaScript: `npm install latam-pii`, a WebAssembly package for Node 20+ (`import` or `require()`) and browsers (see [its README](bindings/js/README.md)); offsets are UTF-16 based.
 
-Python: build it with `maturin develop` in `bindings/python` (see [its README](bindings/python/README.md)); offsets are character based. `latam_pii.presidio.LatamPiiRecognizer` plugs these documents into a Microsoft Presidio analyzer.
+Python: `pip install latam-pii` (see [its README](bindings/python/README.md)); offsets are character based. `latam_pii.presidio.LatamPiiRecognizer` plugs these documents into a Microsoft Presidio analyzer.
 
 Command line: `cargo install latam-pii-cli`, then `latam-pii --help`.
 
