@@ -13,6 +13,7 @@ mod co;
 mod ec;
 mod mx;
 mod pe;
+mod uy;
 mod ve;
 
 /// Resultado de validar un candidato.
@@ -112,6 +113,7 @@ pub(crate) fn recognizers_for(country: Country) -> Vec<Recognizer> {
         Country::EC => ec::recognizers(),
         Country::MX => mx::recognizers(),
         Country::PE => pe::recognizers(),
+        Country::UY => uy::recognizers(),
         Country::VE => ve::recognizers(),
     }
 }
