@@ -143,3 +143,23 @@ fn detector_por_defecto_reconoce_uruguay() {
         ]
     );
 }
+
+#[test]
+fn cedula_no_se_oculta_con_una_palabra_generica() {
+    assert!(checksum::uy_ci("9876549"));
+    assert!(kinds("documento 9876549").is_empty());
+    let d = Detector::builder().countries([Country::UY]).build();
+    assert_eq!(d.redact("documento 9876549").text, "documento 9876549");
+
+    for texto in [
+        "Documento de identidad 9876549",
+        "Nro. de documento 9876549",
+        "C.I. 9876549",
+    ] {
+        assert_eq!(
+            kinds(texto),
+            vec![(IdKind::UyCi, "9876549".into())],
+            "{texto}"
+        );
+    }
+}
